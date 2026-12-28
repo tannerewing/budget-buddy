@@ -1536,14 +1536,6 @@ function washBar(){document.querySelector('meta[name=theme-color]').content=$('h
 function lateLine(){washBar();const h=$('hero'),hh=document.querySelector('header').offsetHeight,far=!!h&&h.getBoundingClientRect().bottom<hh+20;$('bn').classList.toggle('show',far);document.body.classList.toggle('far',far);document.body.style.setProperty('--hh',hh+'px')}
 addEventListener('resize',lateLine);
 addEventListener('scroll',lateLine,{passive:true});
-// bring the first over-budget category to the middle of the screen
-function jumpOver(){
-  const p=plan(S.month),sp=spentBy(S.month),g=expG().find(g=>g.items.some(x=>(sp[x.id]||0)>(p[x.id]||0)+0.004));if(!g)return;
-  S.tab='budget';S.mode='spent';S.sopen.add(g.id);render();
-  const r=document.querySelector('#mn .row.ovr');if(r){const off=document.querySelector('header').offsetHeight+($('mn').querySelector('.todo')||$('bn').firstElementChild)?.offsetHeight+16;
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;const nav=document.querySelector('nav').offsetHeight,rr=r.getBoundingClientRect(),mid=off-16+(innerHeight-(off-16)-nav)/2;scrollTo({top:Math.max(0,rr.top+scrollY+rr.height/2-mid),behavior:still?'auto':'smooth'});
-  r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');r.querySelector('.nm')?.focus({preventScroll:true})}
-}
 // the over-budget amount runs down in the middle of the screen, with the app showing through
 function drop(a,b,done,left){
   const c=document.createElement('div');c.className='cel';c.innerHTML=`<div class="celn${left?' up':''}" role="status"><b>${money(a)}</b><span>${left?'left to budget':'over budget'}</span></div>`;$('sheet').appendChild(c);
@@ -1556,14 +1548,14 @@ function drop(a,b,done,left){
 }
 function celebrate(it,m){
   const pl=plan(m)[it.id]||0,sp=spentBy(m),s=sp[it.id]||0,p=plan(m);
-  const more=expG().flatMap(g=>g.items).filter(x=>(sp[x.id]||0)>(p[x.id]||0)+0.004),rest=more.length;
+  const by=x=>(sp[x.id]||0)-(p[x.id]||0),more=expG().flatMap(g=>g.items).filter(x=>by(x)>0.004).sort((a,b)=>by(b)-by(a)),rest=more.length;
   const c=document.querySelector('.cel')||$('sheet').appendChild(Object.assign(document.createElement('div'),{className:'cel'}));c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-labelledby','cel-h');
   c.innerHTML=`<div class="celm"><h2 id="cel-h">${rest?esc(it.name)+' is':'You’re'} back on budget${!rest&&prefs().name?', '+esc(prefs().name):''}.</h2>
     <div class="celr"><span>${esc(it.name)}</span><span>${money(s)} of ${money(pl)}</span></div>
     <div class="celb" aria-hidden="true"><i style="--w:${pl?Math.min(1,s/pl):0}"></i></div>
     ${rest?`<p>${rest} more ${rest>1?'categories are':'category is'} still over.</p>`:''}</div>
     <button class="btn" id="cel-ok">${rest?`Next: ${esc(more[0].name)}`:'Done'}</button>`;
-  const close=()=>{c.remove();closeSheet();if(rest)jumpOver()};
+  const close=()=>{c.remove();closeSheet();if(rest)fixSheet(more[0].id)};
   $('cel-ok').addEventListener('click',close);$('cel-ok').focus({preventScroll:true});
 }
 // more is planned than comes in: lower some amounts, starting with what matters least.
