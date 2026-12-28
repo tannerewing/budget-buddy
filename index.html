@@ -65,6 +65,7 @@ main{max-width:640px;margin:auto;padding:14px 16px calc(90px + env(safe-area-ins
 .btn{border:0;background:var(--navy);color:var(--bg);font-weight:700;border-radius:12px;min-height:48px;padding:0 20px}
 .btn.g{background:var(--brand);color:var(--onbrand,#fff)}
 .btn.ghost{background:var(--soft);color:var(--ink)}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:left}.mrow span{flex:none}.mrow em{flex:1;min-width:0;text-align:right;font-style:normal;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow svg{flex:none;width:18px;height:18px;color:var(--mute)}.mrow span:has(+svg){flex:1}.mout{display:block;width:100%;min-height:52px;margin:22px 0 4px;font-size:17px}
 .btn.del{background:var(--pink);color:var(--neg)}
 nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{border:0;background:none;min-height:60px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--mute);font-size:13px;font-weight:600}
@@ -830,7 +831,7 @@ function monthHead(title){
 }
 function emptyBudget(){
   if(expG().length)return '';
-  return `<div class="card empty start"><h3>Start your budget</h3><p>Pick what you spend on. The most important things come first.</p><button class="btn g" data-act="pick">Start your budget</button>${txs().length||Object.keys(plan(S.month)).length?'':'<br><button class="link" data-act="sample">Look around with sample data</button>'}</div>`;
+  return `<div class="card empty start"><h3>Start your budget</h3><p>Pick what you spend on. The most important things come first.</p><button class="btn g" data-act="pick">Start your budget</button></div>`;
 }
 
 const REP='<svg class="rpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Repeats"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg>';
@@ -909,7 +910,7 @@ function vTx(){
   const chips=`<div class="chips">${[['all','All'],['expense','Expenses'],['income','Income']].map(([k,l])=>`<button class="chip" data-kind="${k}" aria-pressed="${S.kind===k}">${l}</button>`).join('')}</div>`;
   const inc=S.kind==='income',tot=S.kind!=='all'&&shown.length?`<section class="card tin${inc?'':' ex'}"><span>Total ${inc?'income':'expenses'}</span><b>${money(sum(shown.map(t=>t.amount)))}</b></section>`:'';
   $('mn').innerHTML=`<div class="adds two">${addBtn('expense','Expense')}${addBtn('income','Income',1)}</div>`+chips+tot+(shown.length?Object.entries(by).map(([m,a])=>{const e=sum(a.filter(t=>t.type===(inc?'income':'expense')).map(t=>t.amount));return `<section class="card"><div class="gh"><h2 style="font-size:17px">${mName(m)}</h2><span class="note" style="margin:0">${a.length} · ${money(e)} ${inc?'in':'out'}</span></div>${a.map(t=>txRow(t,im)).join('')}</section>`}).join('')
-   :`<div class="card empty"><h3>${q?'Nothing matches':'No transactions yet'}</h3><p>${q?'Try another word.':'Use the buttons above to add a purchase or a paycheck.'}</p>${q||txs().length?'':'<button class="btn ghost" data-act="sample">Fill in 6 months of sample data</button>'}</div>`);
+   :`<div class="card empty"><h3>${q?'Nothing matches':'No transactions yet'}</h3><p>${q?'Try another word.':'Use the buttons above to add a purchase or a paycheck.'}</p></div>`);
 }
 
 const IPAL=COLORS;
@@ -1351,13 +1352,6 @@ function orderSheet(){
     $('ord-ok').addEventListener('click',closeSheet);
   });
 }
-function eraseSheet(){
-  const n=txs().length;
-  openSheet('Erase everything?',`<p style="margin:4px 0 20px">This permanently deletes ${n?`all ${n.toLocaleString()} transaction${n>1?'s':''}, `:''}your budgets and your categories. It can’t be undone.</p>
-   <button class="btn g" id="e-keep" style="width:100%">Keep my data</button><button class="link danger" id="e-go">Erase everything</button>`,()=>{
-    $('e-keep').addEventListener('click',closeSheet);
-    $('e-go').addEventListener('click',()=>{document.querySelector('.toast')?.remove();wiping=true;repBusy=true;[...docs.keys()].forEach(k=>put(k,null));repBusy=false;closeSheet();render()})});
-}
 function nameSheet(title,val,onSave,onDel,delLabel){
   openSheet(title,`<form id="nf"><div class="f blk"><input id="n-val" aria-label="Name" value="${esc(val)}" placeholder="Name" required maxlength="40"></div><div class="err" id="n-err"></div><div class="acts">${onDel?`<button type="button" class="btn del" id="n-del">${delLabel||'Delete'}</button>`:''}<button class="btn g">Save</button></div></form>`,()=>{
     $('nf').addEventListener('submit',e=>{e.preventDefault();const v=$('n-val').value.trim();if(!v){$('n-err').textContent='Give it a name.';return}onSave(v);closeSheet()});
@@ -1548,22 +1542,11 @@ function groupSheet(gid){
   histSheet({title:g.name,sub:'Everything in '+g.name+' · last 6 months',ids:g.items.map(i=>i.id),inc:gid==='income'});
 }
 function menuSheet(){
-  const ns=txs().filter(t=>t.sample).length;
-  openSheet(prefs().name?prefs().name+'’s budget':'Budget Buddy',`<div class="acts" style="flex-direction:column;position:static;margin:0;padding:0">
-   <button class="btn ghost" id="m-nm">${prefs().name?'Change my name':'Add my name'}</button>
-   <button class="btn ghost" id="m-csv">Copy all transactions as CSV</button>
-   ${ns?`<button class="btn ghost" id="m-rs">Remove sample data (${ns} transactions)</button>`:'<button class="btn ghost" id="m-sm">Fill in 6 months of sample data</button>'}
-   ${login()?'<button class="btn ghost" id="m-pw">Change password</button><button class="btn ghost" id="m-out">Log out</button>':''}
-   </div><div class="err" id="m-msg"></div>
-   <p class="note" style="margin-top:12px">${ses?'Logged in as '+esc(ses.user.email)+'. Your budget is saved to your account.':''}</p><button class="link danger" id="m-wipe">Erase everything…</button>`,()=>{
+  const ns=txs().some(t=>t.sample),row=(id,t,v='')=>`<button type="button" class="mrow" id="${id}"><span>${t}</span>${v?`<em>${esc(v)}</em>`:''}${ICON.r}</button>`;
+  openSheet('Menu',`<div class="mnu">${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${row('m-pw','Change password')}`:''}${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button>':''}`,()=>{
     $('m-nm').addEventListener('click',()=>nameSheet('Your name',prefs().name||'',v=>savePrefs({name:v})));
-    $('m-csv').addEventListener('click',async()=>{const im=itemMap();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-      const csv=['Date,Type,Merchant,Group,Label,Amount,Note',...txs().sort(byDate).map(t=>[t.date,t.type,q(t.merchant),q(im[t.itemId]?.g.name),q(im[t.itemId]?.name),t.amount.toFixed(2),q(t.note)].join(','))].join('\n');
-      try{await navigator.clipboard.writeText(csv);$('m-msg').textContent='Copied. Paste it into any spreadsheet.'}catch(e){$('m-msg').textContent='Your browser blocked copying.'}});
     $('m-rs')?.addEventListener('click',()=>{[...docs.entries()].forEach(([k,d])=>{if(d.sample)put(k,null)});const u=usedIds();saveGroups(groups().map(g=>({...g,items:g.items.filter(i=>!i.s||u.has(i.id))})).filter(g=>g.items.length||!g.s));closeSheet()});
-    $('m-sm')?.addEventListener('click',()=>{loadSample();closeSheet()});
     $('m-pw')?.addEventListener('click',()=>{closeSheet();openLogin('change')});$('m-out')?.addEventListener('click',logOut);
-    $('m-wipe').addEventListener('click',eraseSheet);
   });
 }
 
@@ -1755,13 +1738,13 @@ function maybeWelcome(){
 
 /* ---------- login: comes right after the welcome, then each time the app opens ----------
    The server checks the password; this device only ever holds a pass that runs out */
-let G=null,wiping=false,madeNow=false;// madeNow: the welcome was just finished
+let G=null,madeNow=false;// madeNow: the welcome was just finished
 const login=()=>ses?{email:ses.user.email}:null;
 const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const locked=()=>!ses;
 function maybeLogin(){
   if(G&&(G.busy||['reset','sent','change'].includes(G.step)))return;
-  if(ses){wiping=false;if(G)closeLogin();return}
+  if(ses){if(G)closeLogin();return}
   if(W)return;
   if(wantIn){if(!G||!['in','forgot'].includes(G.step))openLogin('in')}
   else if(!untouched()){if(!G)openLogin('new')}
@@ -1841,33 +1824,6 @@ async function logOut(){
   if(s!==ses)return;signedOut();pass(s).then(t=>call('/auth/v1/logout?scope=local',{method:'POST',token:t})).catch(()=>{});
 }
 
-/* ---------- sample data (user-initiated, removable) ---------- */
-function loadSample(){
-  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
-  const now=monthOf(todayKey());
-  const P={'i-pay':4200,'i-side':300,'e-rent':1450,'e-util':160,'e-net':95,'e-gas':180,'e-carins':120,'e-maint':40,'e-groc':520,'e-rest':220,'e-coffee':60,'e-cloth':80,'e-fun':150,'e-subs':45,'e-med':50,'e-gym':40,'e-give':100,'e-emerg':400,'e-inv':300,'e-card':200};
-  {const im=itemMap(),add=MAIN.flatMap(m=>m[3]).map(x=>x[0]).filter(i=>P[i]&&!im[i]);if(add.length)saveGroups(addIdeas(groups(),add,{s:1}))}
-  const shops={'e-groc':["Trader Joe's",'Kroger','Costco','Aldi'],'e-rest':['Chick-fil-A','Taco Spot','Manchu Wok','Pizza Barn','Sushi House'],'e-coffee':['Corner Coffee','Bean Bar'],'e-gas':['Shell','QuikTrip'],'e-fun':['Movie theater','Bowling','Ski rental'],'e-cloth':['Old Navy','Thrift store'],'e-subs':['Streaming','Music app','Cloud storage']};
-  const out=[];const add=(type,itemId,amount,date,merchant)=>{const id='tx-s'+out.length+'-'+Date.now().toString(36);out.push([id,{kind:'tx',id,type,amount:Math.round(amount*100)/100,date,merchant,itemId,note:'',ts:Date.now()-out.length,sample:true}])};
-  for(let k=5;k>=0;k--){const m=addM(now,-k),last=k?new Date(+m.slice(0,4),+m.slice(5),0).getDate():new Date().getDate();
-    const d=n=>m+'-'+pad(Math.min(last,Math.max(1,n)));const drift=1+(5-k)*0.07;
-    const mp={...P,'e-rest':Math.round(P['e-rest']*(k<2?1.2:1))};
-    if(!docs.get('plan-'+m))put('plan-'+m,{kind:'plan',month:m,amounts:mp,sample:true});
-    add('income','i-pay',2100,d(1),'Employer payroll');if(last>=15)add('income','i-pay',2100,d(15),'Employer payroll');
-    if(rnd()>.3)add('income','i-side',150+rnd()*250,d(20),'Freelance');
-    add('expense','e-rent',1450,d(1),'Landlord');add('expense','e-net',95,d(5),'Phone carrier');add('expense','e-carins',120,d(8),'Auto insurer');
-    if(last>=10)add('expense','e-util',(k>=3&&k<=4?190:130)+rnd()*40,d(10),'City utilities');
-    add('expense','e-gym',40,d(3),'Gym');add('expense','e-emerg',400,d(2),'Savings transfer');add('expense','e-inv',300,d(2),'Brokerage');add('expense','e-card',200,d(12),'Card payment');
-    const days=Math.max(1,last);
-    const many=(id,n,lo,hi)=>{for(let j=0;j<n;j++){const s=shops[id];add('expense',id,lo+rnd()*(hi-lo),d(1+Math.floor(rnd()*days)),s[Math.floor(rnd()*s.length)])}};
-    const f=k?1:last/30;
-    many('e-groc',Math.round(7*f)||1,45,95);many('e-rest',Math.round((6+(5-k))*f*drift)||1,8,32);many('e-coffee',Math.round(9*f)||1,4,8);many('e-gas',Math.round(4*f)||1,35,55);many('e-subs',3,8,17);
-    many('e-fun',Math.round((k===1?4:2)*f)||1,20,60);if(rnd()>.4)many('e-cloth',1,25,90);
-    if(rnd()>.6)add('expense','e-maint',60+rnd()*200,d(18),'Auto shop');if(k===2)add('expense','e-med',140,d(22),'Clinic');add('expense','e-give',100,d(7),'Charity');
-  }
-  const im=itemMap();out.filter(([,t])=>t.date<=todayKey()&&im[t.itemId]).forEach(([id,t])=>put(id,t));
-}
-
 /* ---------- events ---------- */
 
 document.addEventListener('click',e=>{
@@ -1898,7 +1854,6 @@ document.addEventListener('click',e=>{
   else if(a==='budgetnow'){const r=document.querySelector('.accs');if(r)scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight-($('bn').firstElementChild?.offsetHeight||0)-14),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   else if(a==='lower')lowerSheet();
   else if(a==='jumpover')jumpOver();
-  else if(a==='sample')loadSample();
   else if(a==='edit'){const t=docs.get(b.dataset.id);if(t)txSheet(t)}
   else if(a==='item')itemSheet(b.dataset.item);
   else if(a==='fix')fixSheet(b.dataset.item);
