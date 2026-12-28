@@ -660,12 +660,16 @@ const MAIN=[['g-food','Food',0,[['e-groc','Groceries'],['e-rest','Eating out'],[
  ['g-util','Utilities',0,[['e-util','Power & water'],['e-net','Phone & internet'],['e-trash','Trash']]],
  ['g-home','Housing',0,[['e-rent','Rent or mortgage'],['e-fix','Home repairs']]],
  ['g-trans','Transportation',0,[['e-gas','Gas'],['e-maint','Car repairs'],['e-carpay','Car payment'],['e-transit','Bus & rides']]],
- ['g-give','Giving',1,[['e-tithe','Tithing'],['e-give','Charity'],['e-gift','Gifts']]],
+ ['g-give','Giving',1,[['e-tithe','Tithing'],['e-give','Charity'],['e-gift','Gifts'],['e-bday','Birthdays'],['e-holi','Holidays']]],
  ['g-save','Savings',1,[['e-emerg','Emergency fund'],['e-inv','Investing'],['e-bigbuy','Big purchase']]],
  ['g-debt','Debt',1,[['e-card','Credit card'],['e-student','Student loan'],['e-loan','Other loan']]],
  ['g-ins','Insurance',1,[['e-carins','Car insurance'],['e-healthins','Health insurance'],['e-lifeins','Life insurance']]],
  ['g-health','Health',1,[['e-med','Medical'],['e-gym','Gym']]],
- ['g-pers','Personal',2,[['e-cloth','Clothing'],['e-fun','Fun money'],['e-subs','Subscriptions']]]];
+ ['g-biz','Business',1,[['e-worksup','Work supplies'],['e-taxes','Taxes']]],
+ ['g-pers','Personal',2,[['e-cloth','Clothing'],['e-fun','Fun money'],['e-subs','Subscriptions']]],
+ ['g-beauty','Beauty & self-care',2,[['e-hair','Hair'],['e-nails','Nails'],['e-skin','Skincare & makeup'],['e-spa','Massage & spa']]],
+ ['g-fun','Fun',2,[['e-movies','Movies & shows'],['e-events','Concerts & events'],['e-dates','Dates'],['e-books','Books & music']]],
+ ['g-travel','Travel',2,[['e-flights','Flights'],['e-hotels','Hotels'],['e-vac','Vacation spending']]]];
 const lowr=x=>x.trim().toLowerCase();
 const mainOf=g=>MAIN.find(m=>m[0]===g.id)||MAIN.find(m=>lowr(m[1])===lowr(g.name));
 const mainWith=id=>MAIN.find(m=>m[3].some(x=>x[0]===id));
@@ -726,7 +730,7 @@ const incomeG=()=>groups().find(g=>g.id==='income');
 const WALLS=[[['g-food','s-e-groc'],/^(food|groceries)$/i],[['g-util','s-e-util'],/^utilities$/i],[['g-home','s-e-rent'],/^(housing|home|shelter|rent)$/i],[['g-trans','s-e-gas'],/^(transportation|transport|car)$/i]];
 const wall=g=>WALLS.findIndex(([ids,re])=>ids.includes(g.id)||re.test(g.name.trim()));
 const GOALID={save:'g-save',debt:'g-debt'};
-const rankG=(g,goal)=>{if(g.id==='g-tax')return 3.2;const w=wall(g);if(w>=0)return w;const i=MAIN.indexOf(mainOf(g));return i<0?9.5:i>3&&MAIN[i][0]===GOALID[goal]?3.5:i};
+const rankG=(g,goal)=>{if(g.id==='g-tax')return 3.2;const w=wall(g);if(w>=0)return w;const i=MAIN.indexOf(mainOf(g));return i<0?MAIN.length:i>3&&MAIN[i][0]===GOALID[goal]?3.5:i};
 const byRank=(gs,goal)=>[...gs].sort((a,b)=>rankG(a,goal)-rankG(b,goal));
 const savedG=()=>groups().filter(g=>g.id!=='income');
 const expG=()=>ownOrder()?savedG():byRank(savedG(),docs.get('prefs')?.goal);
@@ -1381,7 +1385,7 @@ function catPick(host,done,back){
       +(on?`<div class="wsub" role="group" aria-label="Inside ${esc(c.name)}">${c.subs.map(x=>`<span class="sch had"><span>${esc(x[1])}</span></span>`).join('')}${c.add.map(x=>X(c,x)).join('')}${typing===c.id?`<input id="cp-s" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="New subcategory in ${esc(c.name)}" placeholder="Name">`:`<button type="button" class="add" data-a="${esc(c.id)}" aria-label="Add your own to ${esc(c.name)}">+ Add</button>`}</div>`:'')};
   const fresh=()=>cats.filter(c=>c.old?c.add.length:c.on);
   const draw=()=>{const y=box.scrollTop;$('cp-l').innerHTML=cats.map(row).join('');
-    $('cp-o').innerHTML=own?'<div class="wown on"><label><small>Your category</small><input id="cp-n" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pets, travel, school"></label><button type="button" class="btn" data-own="add">Add</button></div>':ownCard().replace('data-w="ownopen"','data-own="open"');
+    $('cp-o').innerHTML=own?'<div class="wown on"><label><small>Your category</small><input id="cp-n" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pets, kids, school"></label><button type="button" class="btn" data-own="add">Add</button></div>':ownCard().replace('data-w="ownopen"','data-own="open"');
     box.scrollTop=y;ready()};
   const ready=()=>{$('cp-go').disabled=!fresh().length&&!$('cp-s')?.value.trim()&&!$('cp-n')?.value.trim()};
   const bad=t=>{$('cp-e').textContent=t;return false};
@@ -1569,7 +1573,7 @@ function needOf(g,i){
   if(TREAT.test(i.name))return 0;const k=mainOf(g)?.[0];
   if(k==='g-give'||k==='g-save'||/saving|invest|emergency|giving|tith|charity/i.test(g.name+' '+i.name))return 1;
   if(k==='g-pers')return 0;
-  return wall(g)>=0||['g-debt','g-ins','g-health'].includes(k)||g.id==='g-tax'||MUST.test(g.name)||MUST.test(i.name)?2:0;
+  return wall(g)>=0||['g-debt','g-ins','g-health','g-biz'].includes(k)||g.id==='g-tax'||MUST.test(g.name)||MUST.test(i.name)?2:0;
 }
 // up: the same screen the other way around, giving out the money that is left
 function lowerSheet(up=false){
@@ -1779,7 +1783,7 @@ function welSubOwn(){const f=$('w-sn');if(!f)return true;const g=f.dataset.g,n=f
     let x=welAll(g).find(x=>lowr(x[1])===lowr(n));const none=!welSubs(g).length;if(!x)(W.mine[g]||=[]).push(x=[uid('e'),n]);if(W.gone[g])W.gone[g]=W.gone[g].filter(i=>i!==x[0]);if(none&&W.bud[g]){W.bud[x[0]]=W.bud[g];delete W.bud[g]}}
   welList();return true}
 // the card under the list: tap it and it turns into a box to type in
-const ownCard=open=>open?`<div class="wown on"><label><small>Your category</small><input id="w-own" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pets, travel, school"></label><button type="button" class="btn" data-w="own">Add</button></div>`
+const ownCard=open=>open?`<div class="wown on"><label><small>Your category</small><input id="w-own" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pets, kids, school"></label><button type="button" class="btn" data-w="own">Add</button></div>`
   :`<button type="button" class="wown" data-w="ownopen"><span><b>Something missing?</b><small>Add your own category</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button>`;
 // your own category typed under the list
 // false when it is already in the budget
