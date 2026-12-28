@@ -1826,11 +1826,11 @@ async function logGo(){
       const d=await call('/auth/v1/signup?redirect_to='+HOME(),{method:'POST',body:{email,password:nw}});if(G!==g)return;
       if(!d.access_token){
         if(d.identities&&!d.identities.length)throw Object.assign(new Error(),{status:422,code:'user_already_exists'});
-        saveDraft(email);trial=false;wantIn=true;clearAll();openLogin('sent');G.t=['One more step',`Tap the link we sent to ${email}. Then log in here.`];drawLogin();return}
+        saveDraft(email);trial=false;wantIn=true;clearAll();openLogin('sent');G.t=['One more step',`Tap the link we sent to ${email}. Check your spam folder too. Then log in here.`];drawLogin();return}
       const n=toSes(d),list=[...docs];ses=n;store(n,false);trial=false;wantIn=false;ls.set('budget-seen',1);pend.clear();moveIn(list);g.busy=false;return enter()}
     if(s==='in'){const n=await logIn(email,pw);if(G!==g)return;await openSes(n,stay);g.busy=false;return enter()}
     if(s==='forgot'){await call('/auth/v1/recover?redirect_to='+HOME(),{method:'POST',body:{email}});if(G!==g)return;
-      openLogin('sent');G.t=['Check your email',`If ${email} has an account, we sent a link to reset the password.`];drawLogin();return}
+      openLogin('sent');G.t=['Check your email',`If ${email} has an account, we sent a link to reset the password. Check your spam folder too.`];drawLogin();return}
     if(s==='reset'){await setPw(g.s);await openSes(g.s,false);g.busy=false;enter();toast('Password changed');return}
     if(s==='change'){const n=await logIn(ses.user.email,pw).catch(e=>{throw e.code==='invalid_credentials'?Object.assign(e,{say:'Your current password isn’t right.'}):e});
       const st=!!ses.stay;await setPw(n);ses=n;store(n,st);g.busy=false;enter();toast('Password changed')}
