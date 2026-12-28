@@ -371,6 +371,8 @@ html{background:var(--bg);overscroll-behavior-y:none}
 .pk{border-top:0}.pk small{display:block;font-weight:400;font-size:14px;color:var(--mute)}.pk span{padding:7px 0}.sh .plab{padding-top:20px}.btn:disabled{opacity:.45}.start{margin-top:6px}
 #pk-f{display:flex;gap:10px}#pk-f input{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}#pk-f input:focus{border-color:var(--brand);outline:0}
 .ordr{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line);background:var(--card);padding-left:4px;font-size:17px;font-weight:700;position:relative;user-select:none;-webkit-user-select:none}.ordr:first-child{border-top:1.5px solid var(--ink)}.ordr span{min-width:0;overflow-wrap:anywhere}
+.oend{margin:0;padding:8px 4px;font-size:14px;color:var(--mute)}.nums{counter-reset:n}.nums .ordr{counter-increment:n;justify-content:flex-start}.nums .ordr::before{content:counter(n);flex:none;width:30px;font-weight:500;color:var(--brand2);font-variant-numeric:tabular-nums}.nums .ordr span{flex:1}
+.prio{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0 0 14px;border:1px solid var(--brand2);border-radius:12px;background:var(--card);color:var(--brand2);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.prio svg{width:18px;height:18px}.lwo{border:0;background:none;padding:0 4px;min-height:44px;font:inherit;font-size:15px;font-weight:700;color:var(--brand2);cursor:pointer}
 .ordr button{flex:none;width:72px;height:55px;border:0;background:none;color:var(--mute);display:grid;place-items:center;touch-action:none;cursor:grab;-webkit-touch-callout:none}.ordr svg{width:26px;height:26px;pointer-events:none}.ordr.held{z-index:2;background:var(--bg);border-radius:10px;border-color:transparent;outline:2px solid var(--brand)}.ordr.held button{color:var(--brand2);cursor:grabbing}
 /* login: same look as the welcome */
 #log{z-index:45}#log .welb{padding-bottom:45vh}#log h1{margin-top:4px}
@@ -949,17 +951,18 @@ function incomeList(m,p,sp,val,got,exp){
     `<div class="icds" style="--cf:${big?15:17}px">${its.map(it=>`<div class="inr"><button class="nm" data-act="item" data-item="${esc(it.id)}">${esc(it.name)}${repOn(it.id,m)?REP:''}</button><div class="icc"><div><label for="p-${esc(it.id)}">Expected</label>${val(it)}</div><div><span>Received</span><b class="${sp[it.id]?'':'z'}">${money(sp[it.id]||0)}</b></div></div></div>`).join('')}${loose>0.004?`<button type="button" class="inr" data-tab="tx"><span class="nm">Unlabeled</span><span class="icc"><span></span><span><span>Received</span><b>${money(loose)}</b></span></span></button>`:''}</div>
     <button class="wide" data-act="addsrc">+ Add income source</button><button class="link" data-act="ghist" data-g="income">See income by month</button>`;
 }
+const UPDN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>';
 function budgetList(m,p,sp,val){
   const gt=g=>sum(g.items.map(i=>p[i.id]||0));
   const pInc=incAvail(m,p,sp),pExp=sum(expG().map(gt)),l=Math.round((pInc-pExp)*100)/100;
   const rows=g=>g.items.map(it=>`<div class="isr"><button class="nm" data-act="item" data-item="${esc(it.id)}">${esc(it.name)}${repOn(it.id,m)?REP:''}</button>${val(it)}</div>`).join('')||'<p class="note">Nothing in here yet.</p>';
   // the first line above the cards also holds the two ways to change the list
-  const top=t=>`<div class="plab ctop"><span>${t}</span><span>${expG().length>1?'<button type="button" data-act="order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>Reorder</button>':''}<button type="button" data-act="addany">+ Add category</button></span></div>`;
+  const top=t=>`<div class="plab ctop"><span>${t}</span><span><button type="button" data-act="addany">+ Add category</button></span></div>`;
   const row=g=>`<section class="cat" data-c="${esc(g.id)}">${isFlat(g)?rows(g).replace('class="isr"','class="isr one"'):`<div class="acch" data-g="${esc(g.id)}"><button type="button" class="accn" data-act="ghist" data-g="${esc(g.id)}" aria-label="${esc(g.name)}. See spending">${esc(g.name)}</button><b class="acct">${money(gt(g))}</b></div>${rows(g)}`}<div class="accf"><button class="link" data-act="addsub" data-g="${esc(g.id)}" aria-label="Add a subcategory to ${esc(g.name)}">+ Add subcategory</button><button class="link" data-act="group" data-g="${esc(g.id)}" aria-label="Edit ${esc(g.name)}">Edit</button></div></section>`;
   return hero(l<0?'Over budget':'Left to budget',money(Math.abs(l)),l<0,pInc?pExp/pInc:pExp?1:0,pInc||pExp?`${money(pExp)} planned of ${money(pInc)}`:'Add your income to start',!expG().length?'':!pInc?todo(0,'Add your income first','Add income','data-mode="income"')
     :l<0?todo(1,'Planned more than your income','Lower it','data-act="lower"',`${money(-l)} over your income`)
     :l>0?todo(0,'Money left to budget','Budget now','data-act="budgetnow"',`${money(l)} left to budget`):'')+
-    `<div class="accs"${expG().length?'':' hidden'}>${twoParts(expG())?'':top('Categories')}${inTwo(expG(),row,t=>t==='Cover first'?top(t):`<div class="plab">${t}</div>`)}</div>`;
+    (expG().length>1?`<button type="button" class="prio" data-act="order">${UPDN}Set my priorities</button>`:'')+`<div class="accs"${expG().length?'':' hidden'}>${twoParts(expG())?'':top(ownOrder()?'Most important first':'Categories')}${inTwo(expG(),row,t=>t==='Cover first'?top(t):`<div class="plab">${t}</div>`)}</div>`;
 }
 
 function txRow(t,im){const it=im[t.itemId];const d=new Date(t.date+'T12:00');
@@ -1501,13 +1504,13 @@ function slider(box,sh,foot0,save){
   box.addEventListener('keydown',e=>{const r=e.target.closest('.ordr'),up=e.key==='ArrowUp';if(!r||!up&&e.key!=='ArrowDown')return;e.preventDefault();const n=up?r.previousElementSibling:r.nextElementSibling;if(!n)return;up?n.before(r):n.after(r);r.querySelector('button').focus();save()});
 }
 const ordRow=(id,n)=>`<div class="ordr" data-g="${esc(id)}"><span>${esc(n)}</span><button type="button" aria-label="Move ${esc(n)}. Use the up and down arrow keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button></div>`;
-function orderSheet(){
-  openSheet('Put them in order',`<p class="note" style="margin:0 0 10px">Hold the two lines and slide up or down.</p><div class="ord" id="ord">${expG().map(g=>ordRow(g.id,g.name)).join('')}</div><div class="acts"><button type="button" class="btn g" id="ord-ok">Done</button></div>`,()=>{
+function orderSheet(back){
+  openSheet('My priorities',`<p class="note" style="margin:0 0 14px">Hold the two lines and slide.</p><p class="oend">Most important</p><div class="ord nums" id="ord">${expG().map(g=>ordRow(g.id,g.name)).join('')}</div><p class="oend">Least important</p><div class="acts"><button type="button" class="btn g" id="ord-ok">Done</button></div>`,()=>{
     const box=$('ord'),sh=$('sheet').querySelector('.sh');
     const save=()=>{const by=new Map(groups().map(g=>[g.id,g])),gs=[...box.children].map(r=>by.get(r.dataset.g)).filter(Boolean),ids=a=>a.map(g=>g.id).join();
       if(ids(gs)!==ids(expG()))saveGroups([incomeG(),...gs],ids(gs)!==ids(byRank(savedG(),prefs().goal)))};
     slider(box,sh,$('ord-ok'),save);
-    $('ord-ok').addEventListener('click',closeSheet);
+    $('ord-ok').addEventListener('click',()=>{closeSheet();back?.()});
   });
 }
 function nameSheet(title,val,onSave,onDel,delLabel){
@@ -1582,7 +1585,10 @@ function lowerSheet(up=false){
   const start=over();if(start<=0||!rows.length)return;
   let shown=start,run=0;
   const row=x=>`<div class="lwr" data-id="${esc(x.i.id)}"><label for="l-${esc(x.i.id)}">${esc(x.i.name)}<small></small></label><s hidden>${money(x.was)}</s><input class="lam" id="l-${esc(x.i.id)}" inputmode="none" autocomplete="off" value="${x.was?money(x.was):''}" placeholder="$0.00"><button type="button" class="ent pent" data-act="pent" tabindex="-1">Enter</button></div>`;
-  openSheet(up?'Budget my money':'Lower my budget',`<div id="lw"${up?' class="up"':''}><div class="lwt"><small id="lw-l">${up?'Left to budget':'Still to cut'}</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${(up?[['Needs: start here',2],['Savings and giving: next',1],['Wants: fill these last',0]]:[['Wants: start here',0],['Savings and giving: next',1],['Needs: lower these last',2]]).map(([t,k])=>{const l=rows.filter(x=>x.k===k);if(!up)l.sort((a,b)=>b.was-a.was);return l.length?`<h4>${t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange)});
+  // your own order: most important first when filling in, least important first when cutting
+  const mine=()=>{const gs=expG().map((g,n)=>({g,n:n+1,l:rows.filter(x=>x.g===g)})).filter(x=>x.l.length);if(!up)gs.reverse();
+    return gs.map((x,k)=>`<h4>${x.n}. ${esc(x.g.name)}${k?'':': start here'}</h4><div class="lwc">${x.l.map(row).join('')}</div>`).join('')};
+  openSheet(up?'Budget my money':'Lower my budget',`<div id="lw"${up?' class="up"':''}><div class="lwt"><small id="lw-l">${up?'Left to budget':'Still to cut'}</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${expG().length>1?`<button type="button" class="lwo" id="lw-o">${ownOrder()?'Change my priorities':'Set my priorities'}</button>`:''}${ownOrder()?mine():(up?[['Needs: start here',2],['Savings and giving: next',1],['Wants: fill these last',0]]:[['Wants: start here',0],['Savings and giving: next',1],['Needs: lower these last',2]]).map(([t,k])=>{const l=rows.filter(x=>x.k===k);if(!up)l.sort((a,b)=>b.was-a.was);return l.length?`<h4>${t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange);$('lw-o')?.addEventListener('click',()=>orderSheet(()=>lowerSheet(up)))});
   function note(){
     const o=over(),cut=Math.round((start-o)*100)/100,p=plan(m);
     if(up){$('lw-l').textContent=o<0?'Over your income':'Left to budget';$('lw-n').classList.toggle('neg',o<0);$('lw-p').textContent=o<0?'Lower an amount to fit your income.':'Fill in your categories until this is $0.'}
