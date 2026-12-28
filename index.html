@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f2e8"><title>Budget Buddy</title>
+<meta name="theme-color" content="#f6f2e8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com data:;img-src 'self' data: blob:;connect-src https://llyjdfyltqpbexhohsse.supabase.co;manifest-src 'self';base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer">
+<title>Budget Buddy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -289,7 +290,7 @@ html{background:var(--bg);overscroll-behavior-y:none}
 .accb .isr{padding-left:18px}.accb .isr:last-of-type{border-bottom:0}.accf{display:flex;gap:24px;padding-left:18px}.accf .link{min-height:44px}
 /* Spending statement */
 @media(max-width:385px){.hrow h1{font-size:21px;white-space:nowrap}}@media(max-width:345px){.hrow{gap:2px}.hrow h1{font-size:18px}}
-#bn.late{height:0}#bn.late .banner{position:absolute;left:0;right:0;top:0;visibility:hidden;opacity:0;transition:opacity .15s}#bn.late.show .banner{visibility:visible;opacity:1}
+#bn.late{height:0}#bn.late .banner{position:absolute;left:0;right:0;top:0;visibility:hidden;opacity:0;transition:opacity .15s}#bn.late.show .banner{visibility:visible;opacity:1}#bn .banner.serr{position:fixed;left:0;right:0;top:auto;visibility:visible;opacity:1;border:0;border-top:1px solid var(--line);font-size:15px}
 /* Income, Budget and Spending: soft green at the very top, fading into the cream before the list */
 :root{--wash:#d3e3d6}html:has(#hero),html:has(#hero) header{background:var(--wash)}html:has(#hero) header{border-bottom-color:transparent}
 .hero{margin:-14px -16px 20px;padding:34px 20px 40px;background:linear-gradient(var(--wash),var(--bg))}.hero small{display:block;font-size:16px;color:var(--mute)}.hero>b{display:block;font-weight:700;letter-spacing:-.035em;line-height:1.2}.hero>b.neg{color:var(--neg)}.hero p{margin:10px 0 0;color:var(--mute)}
@@ -496,56 +497,113 @@ function calc(v){
 const isMath=v=>/\d[^+\-−×÷*\/]*[+\-−×÷*\/]/.test(v);
 const num=v=>{if(isMath(String(v)))return calc(String(v).replace(/[$,\s]/g,''));const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?Math.round(n*100)/100:0};
 
-/* ---------- storage: claude db (private per person) with localStorage fallback ---------- */
+/* ---------- storage: one private set of rows per person on the server ---------- */
+const SB='https://llyjdfyltqpbexhohsse.supabase.co',SBK='sb_publishable_jRZgG4ViSXA7TWUEN9g8Aw_4cf5xArG';// public by design: the database only answers for the person logged in
 const docs=new Map();
 let repBusy=false;// while repeating transactions are being added, draw the screen once at the end
-let backend=null,loaded=false,dbPath='',saveErr='';
-// `all` is everything saved; `docs` is the account that is open. The first account has no prefix.
-// trial: a new account being set up. Nothing is saved until it has a login, so stopping halfway leaves nothing behind
-const all=new Map();let acct='',trial=false;
-const preOf=k=>/^a_[0-9a-f]{8}_/.exec(k)?.[0]||'';
-const accounts=()=>[...all].filter(([k,d])=>k===preOf(k)+'login'&&d.kind==='login').map(([k,d])=>({...d,pre:preOf(k)}));
-function showAcct(){docs.clear();all.forEach((d,k)=>{if(preOf(k)===acct)docs.set(k.slice(acct.length),d)})}
-// something was read: open the account that stayed logged in, or else the first one
-function arrived(){
-  if(trial)return;
-  if(!openKey){const a=accounts(),k=kept(),hit=k&&a.find(x=>x.key===k);acct=hit?hit.pre:!a.length||[...all.keys()].some(x=>!preOf(x))?'':a[0].pre}
-  showAcct();
+let loaded=false,saveErr='';
+// ses: who is logged in. trial: a new budget being set up on this device, before it has an account
+let ses=null,trial=false,wantIn=false,edits=0,lastLoad=0,bootFail=false;
+const pend=new Map();// changes not on the server yet
+const accounts=()=>[],acct='';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store=(s,stay)=>{try{sessionStorage.removeItem('budget-session')}catch(e){}ls.set('budget-session',null);if(!s)return;s.stay=stay;if(stay)ls.set('budget-session',s);else try{sessionStorage.setItem('budget-session',JSON.stringify(s))}catch(e){}};
+const stored=()=>{let s=null;try{s=JSON.parse(sessionStorage.getItem('budget-session'))}catch(e){}return s||ls.get('budget-session')};
+async function call(path,{method='GET',body,token,head={}}={}){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);let r,d=null;
+  try{r=await fetch(SB+path,{method,signal:ctl.signal,cache:'no-store',headers:{apikey:SBK,...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{}),...head},body:body===undefined?undefined:JSON.stringify(body)});const x=await r.text();d=x?JSON.parse(x):null}
+  catch(e){throw Object.assign(new Error('offline'),{status:r&&!r.ok?r.status:0})}finally{clearTimeout(t)}
+  if(!r.ok)throw Object.assign(new Error(d?.msg||d?.message||'error'),{status:r.status,code:d?.error_code||d?.code||d?.error});
+  return d;
 }
-function useAcct(pre,isNew=false){
-  acct=pre;trial=isNew;showAcct();checked=false;recapSeen='';hintVisit=false;
-  Object.assign(S,{tab:'budget',mode:'planned',month:monthOf(todayKey()),q:'',kind:'all',ins:{view:'totals',range:'tm'},open:new Set(),sopen:new Set()});$('hd').innerHTML='';
+const toSes=d=>({access_token:d.access_token,refresh_token:d.refresh_token,until:Date.now()+(+d.expires_in||3600)*1000,user:{id:d.user.id,email:d.user.email}});
+// the login pass lasts an hour and is renewed quietly
+async function pass(s){
+  if(s.until-Date.now()>60000)return s.access_token;
+  s.renew??=(async()=>{try{
+    const o=s.stay&&ls.get('budget-session');// another tab may have renewed it already
+    if(o&&o.user.id===s.user.id&&o.until-Date.now()>60000)return Object.assign(s,o).access_token;
+    const n=toSes(await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}}));
+    Object.assign(s,n);if(s===ses&&'stay' in s){const {renew,...c}=s;store(c,s.stay)}return s.access_token;
+  }catch(e){if(e.status>=400&&e.status<500&&e.status!==429){e.gone=true;if(s===ses)signedOut()}throw e}finally{delete s.renew}})();
+  return s.renew;
 }
-const queues={},waiting=new Map();// waiting: changes still on their way to storage, so news from storage can't undo them for a moment
+const rest=async(s,q,o={})=>call('/rest/v1/docs'+q,{...o,token:await pass(s)});
+async function fetchAll(s){
+  const m=new Map();let last='';
+  for(;;){const a=await rest(s,`?select=id,data&order=id.asc&limit=500${last?'&id=gt.'+encodeURIComponent(last):''}`);a.forEach(d=>m.set(d.id,d.data));if(a.length<500)return m;last=a[a.length-1].id}
+}
+function show(m){docs.clear();m.forEach((d,k)=>docs.set(k,d));pend.forEach((d,k)=>d===null?docs.delete(k):docs.set(k,d));loaded=synced=true;lastLoad=Date.now()}
+// changes wait on this device until the server has them, so closing the app or losing signal can't drop one
+const stash=()=>{if(ses)ls.set('budget-unsent-'+ses.user.id,pend.size?[...pend]:null)};
+const saveDraft=mail=>ls.set('budget-draft',{mail:mail||ls.get('budget-draft')?.mail||'',docs:[...docs]});
 function put(id,data){
   if(data===null)docs.delete(id);else docs.set(id,data);
-  if(trial){if(!repBusy)render();return}
-  id=acct+id;if(data===null)all.delete(id);else all.set(id,data);
-  if(dbPath)waiting.set(id,data);
-  if(!repBusy)render();
-  const run=()=>backend?backend(id,data).catch(e=>{saveErr='Could not save a change. Check your connection.';render()}).then(()=>{if(waiting.get(id)===data)waiting.delete(id)}):Promise.resolve();
-  queues[id]=(queues[id]||Promise.resolve()).then(run);
+  edits++;
+  if(trial){saveDraft();if(!repBusy)render();return}
+  if(!ses)return;
+  pend.set(id,data);stash();if(!repBusy)render();later(0);
 }
-function useLocal(){
-  try{const raw=localStorage.getItem('budget-docs');if(raw)Object.entries(JSON.parse(raw)).forEach(([k,v])=>all.set(k,v))}catch(e){}
-  arrived();
-  backend=async()=>{try{localStorage.setItem('budget-docs',JSON.stringify(Object.fromEntries(all)))}catch(e){}};
-  loaded=synced=true;render();
-}
-async function boot(){
-  navigator.storage?.persist?.().catch(()=>{});// ask the phone not to clear it
-  if(!window.claude?.use){useLocal();return}
-  const slow=setTimeout(()=>{if(!loaded){$('mn').innerHTML='<p class="stat">Still connecting to your saved budget…</p>'}},10000);
+let sending=false,timer=0;
+const later=ms=>{clearTimeout(timer);timer=setTimeout(flush,ms)};
+async function flush(){
+  if(sending||!ses||!pend.size)return;
+  sending=true;const s=ses,batch=[...pend],was=saveErr;let wait=0;
   try{
-    const db=await window.claude.use('db');const u=await window.claude.use('user');
-    if(!db||!u){clearTimeout(slow);useLocal();return}
-    const id=await u.id();dbPath='data/users/'+id;
-    backend=(k,data)=>data===null?db.doc(dbPath+'/'+k).delete():db.doc(dbPath+'/'+k).set(data);
-    db.collection(dbPath).onSnapshot(s=>{
-      if(s.metadata?.fromCache&&!s.docs.length&&!loaded)return;
-      clearTimeout(slow);all.clear();s.docs.forEach(d=>all.set(d.id,d.data()));waiting.forEach((d,k)=>d===null?all.delete(k):all.set(k,d));arrived();loaded=true;synced=s.metadata?.fromCache!==true;render();
-    },e=>{clearTimeout(slow);if(!loaded){$('mn').innerHTML='<p class="stat">Could not load your saved budget. Reopen the page to try again.</p>'}});
-  }catch(e){clearTimeout(slow);useLocal()}
+    const up=batch.filter(x=>x[1]!==null).map(([id,data])=>({user_id:s.user.id,id,data,updated_at:new Date().toISOString()})),del=batch.filter(x=>x[1]===null).map(x=>x[0]);
+    for(let i=0;i<up.length;i+=200)await rest(s,'?on_conflict=user_id,id',{method:'POST',body:up.slice(i,i+200),head:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+    for(let i=0;i<del.length;i+=60)await rest(s,'?id=in.'+encodeURIComponent('('+del.slice(i,i+60).map(x=>'"'+x.replace(/["\\]/g,'\\$&')+'"').join(',')+')'),{method:'DELETE',head:{Prefer:'return=minimal'}});
+    if(s===ses){batch.forEach(([k,d])=>{if(pend.get(k)===d)pend.delete(k)});edits++;stash();saveErr=''}
+  }catch(e){wait=e.status>=400&&e.status<500&&e.status!==429?30000:5000;if(s===ses)saveErr=e.status?'Could not save a change. Trying again.':'You’re offline. Your changes will save when you’re back.'}
+  sending=false;if(ses&&pend.size)later(wait);if(saveErr!==was)render();
+}
+// opened again after a while: pick up changes made on another phone
+async function refresh(){
+  if(!ses){return}
+  if(!loaded){if(bootFail)boot();return}
+  if(pend.size){later(0);return}
+  if(Date.now()-lastLoad<20000||$('sheet').innerHTML||W||G)return;
+  const s=ses,n=edits;try{const m=await fetchAll(s);if(s===ses&&n===edits&&!pend.size&&!$('sheet').innerHTML&&!W&&!G){show(m);render()}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh);
+function freshView(){checked=false;recapSeen='';hintVisit=false;Object.assign(S,{tab:'budget',mode:'planned',month:monthOf(todayKey()),q:'',kind:'all',ins:{view:'totals',range:'tm'},open:new Set(),sopen:new Set()});$('hd').innerHTML=''}
+function clearAll(){docs.clear();pend.clear();saveErr='';edits++;freshView()}
+// logged in: get their budget. A budget just set up on this device moves into an account that is still empty
+async function openSes(s,stay){
+  const un=new Map(ls.get('budget-unsent-'+s.user.id)||[]),m=await fetchAll(s),d=ls.get('budget-draft');
+  ses=s;store(s,stay);clearAll();trial=false;wantIn=false;ls.set('budget-seen',1);un.forEach((v,k)=>pend.set(k,v));
+  show(m);if(!docs.size&&d?.docs?.length&&(!d.mail||d.mail===s.user.email))moveIn(d.docs);
+  ls.set('budget-draft',null);if(pend.size)later(0);
+}
+function moveIn(list){
+  repBusy=true;list.forEach(([k,v])=>put(k,v));repBusy=false;ls.set('budget-draft',null);
+  const old=ls.get('budget-docs');if(old&&!Object.keys(old).some(k=>/^a_[0-9a-f]{8}_/.test(k)))ls.set('budget-docs',null);
+}
+function signedOut(){ses=null;store(null);trial=false;wantIn=true;clearAll();loaded=synced=true;closeSheet();render()}
+function startTrial(list){ses=null;store(null);clearAll();trial=true;wantIn=false;list?.forEach(([k,v])=>docs.set(k,v));if(list)saveDraft();loaded=synced=true;render()}
+async function boot(){
+  bootFail=false;
+  const h=new URLSearchParams(location.hash.slice(1)),type=h.get('type');
+  if(h.get('access_token')||h.get('error')){
+    history.replaceState(null,'',location.pathname);
+    if(type==='recovery'&&h.get('access_token'))try{
+      const u=await call('/auth/v1/user',{token:h.get('access_token')}),s=toSes({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:h.get('expires_in'),user:u});
+      wantIn=true;loaded=synced=true;openLogin('reset');G.s=s;drawLogin();return}catch(e){h.set('error','1')}
+    ls.set('budget-seen',1);wantIn=true;loaded=synced=true;render();
+    if(G)$('g-err').textContent=h.get('error')?'That link has expired. Ask for a new one.':'Your email is confirmed. Log in.';return;
+  }
+  const s=stored();
+  if(s){
+    ses=s;const slow=setTimeout(()=>{if(!loaded)$('mn').innerHTML='<p class="stat">Still getting your budget…</p>'},6000);
+    try{await openSes(s,!!s.stay);render()}catch(e){if(ses===s&&!e.gone){bootFail=true;$('mn').innerHTML='<p class="stat">No connection. Check your internet and open the app again.</p>'}}
+    clearTimeout(slow);return;
+  }
+  const d=ls.get('budget-draft');
+  if(d?.docs?.length&&!d.mail)return startTrial(d.docs);
+  if(ls.get('budget-seen')||d?.mail){wantIn=true;loaded=synced=true;return render()}
+  // a budget made here before accounts existed
+  const old=ls.get('budget-docs'),keepers=old?Object.entries(old).filter(([k])=>!/^a_[0-9a-f]{8}_/.test(k)&&k!=='login'):[];
+  startTrial(keepers.length?keepers:undefined);
 }
 
 /* ---------- derived data ---------- */
@@ -762,7 +820,7 @@ function render(){
   if(!rolled){rolled=true;setTimeout(rollUp,0)}
   ({budget:vBudget,tx:vTx,ins:vIns})[S.tab]();
   if(S.tab!=='ins'){if(rollNext)rollAt=performance.now();rollOn()}rollNext=false;
-  if(saveErr){$('bn').insertAdjacentHTML('beforeend',`<div class="banner"><b class="neg">${esc(saveErr)}</b></div>`)}
+  if(saveErr){$('bn').insertAdjacentHTML('beforeend',`<div class="banner serr" role="status"><b class="neg">${esc(saveErr)}</b></div>`);$('bn').lastElementChild.style.bottom=document.querySelector('body>nav').offsetHeight+'px'}
   maybeWelcome();maybeLogin();upgrade();runReps();watchOver();
   if(!$('mk').hidden)setTimeout(mathSync,250);
   window.claude?.hot?.snapshot?.(()=>({tab:S.tab,month:S.month,mode:S.mode,kind:S.kind,ins:S.ins}));
@@ -1298,7 +1356,7 @@ function eraseSheet(){
   openSheet('Erase everything?',`<p style="margin:4px 0 20px">This permanently deletes ${n?`all ${n.toLocaleString()} transaction${n>1?'s':''}, `:''}your budgets and your categories. It can’t be undone.</p>
    <button class="btn g" id="e-keep" style="width:100%">Keep my data</button><button class="link danger" id="e-go">Erase everything</button>`,()=>{
     $('e-keep').addEventListener('click',closeSheet);
-    $('e-go').addEventListener('click',()=>{document.querySelector('.toast')?.remove();wiping=true;openKey='';keep('');repBusy=true;[...docs.keys()].forEach(k=>put(k,null));repBusy=false;const o=accounts()[0];if(o){wiping=false;useAcct(o.pre)}closeSheet();render()})});
+    $('e-go').addEventListener('click',()=>{document.querySelector('.toast')?.remove();wiping=true;repBusy=true;[...docs.keys()].forEach(k=>put(k,null));repBusy=false;closeSheet();render()})});
 }
 function nameSheet(title,val,onSave,onDel,delLabel){
   openSheet(title,`<form id="nf"><div class="f blk"><input id="n-val" aria-label="Name" value="${esc(val)}" placeholder="Name" required maxlength="40"></div><div class="err" id="n-err"></div><div class="acts">${onDel?`<button type="button" class="btn del" id="n-del">${delLabel||'Delete'}</button>`:''}<button class="btn g">Save</button></div></form>`,()=>{
@@ -1497,7 +1555,7 @@ function menuSheet(){
    ${ns?`<button class="btn ghost" id="m-rs">Remove sample data (${ns} transactions)</button>`:'<button class="btn ghost" id="m-sm">Fill in 6 months of sample data</button>'}
    ${login()?'<button class="btn ghost" id="m-pw">Change password</button><button class="btn ghost" id="m-out">Log out</button>':''}
    </div><div class="err" id="m-msg"></div>
-   <p class="note" style="margin-top:12px">${dbPath?'Your budget is saved to your Claude account and only you can see it.':'Your budget is saved on this device only.'}</p><button class="link danger" id="m-wipe">Erase everything…</button>`,()=>{
+   <p class="note" style="margin-top:12px">${ses?'Logged in as '+esc(ses.user.email)+'. Your budget is saved to your account.':''}</p><button class="link danger" id="m-wipe">Erase everything…</button>`,()=>{
     $('m-nm').addEventListener('click',()=>nameSheet('Your name',prefs().name||'',v=>savePrefs({name:v})));
     $('m-csv').addEventListener('click',async()=>{const im=itemMap();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
       const csv=['Date,Type,Merchant,Group,Label,Amount,Note',...txs().sort(byDate).map(t=>[t.date,t.type,q(t.merchant),q(im[t.itemId]?.g.name),q(im[t.itemId]?.name),t.amount.toFixed(2),q(t.note)].join(','))].join('\n');
@@ -1587,7 +1645,7 @@ function drawWelcome(){
   const s=W.step;let h,p='',body='',btn='Next',off=false,bar=0;
   const amt=(id,v)=>`<input id="${id}" class="wnum" inputmode="none" autocomplete="off" placeholder="$0" aria-labelledby="w-h" value="${v?money(v):''}">`;
   if(s==='hi'){
-    $('wel').innerHTML=`<div class="weli hi"><div class="welt"><span></span><span></span></div><div class="welh"><h1 id="w-h" tabindex="-1" aria-label="Welcome to Budget Buddy"><small aria-hidden="true"><i>Welcome to</i></small><span aria-hidden="true"><i>Budget</i></span><span aria-hidden="true"><i>Buddy</i></span></h1></div><div class="welz"><button class="btn" data-w="hub">Get started</button>${accounts().length?'<button type="button" class="link" data-w="login">I already have an account</button>':''}</div></div>`;
+    $('wel').innerHTML=`<div class="weli hi"><div class="welt"><span></span><span></span></div><div class="welh"><h1 id="w-h" tabindex="-1" aria-label="Welcome to Budget Buddy"><small aria-hidden="true"><i>Welcome to</i></small><span aria-hidden="true"><i>Budget</i></span><span aria-hidden="true"><i>Buddy</i></span></h1></div><div class="welz"><button class="btn" data-w="hub">Get started</button>${!ses?'<button type="button" class="link" data-w="login">I already have an account</button>':''}</div></div>`;
     $('w-h').focus({preventScroll:true});return}
   if(s==='hub'){h='Set up your budget';p='Tap each box and fill it in.';
     const n=W.pick.length,B=(k,t,d,v)=>{const lock=k==='bud'&&!welDone.inc(),ok=!lock&&welDone[k]();return `<button type="button" class="wbox ${ok?'ok':''}" data-w="${k}" ${lock?'disabled':''}><span><b>${t}</b><small>${lock?'Fill in your income first':ok?v:d}</small></span>${ok?TICK:'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'}<em>${ok?'Done':'Not filled in yet'}</em></button>`};
@@ -1626,7 +1684,7 @@ function welAct(k,b){
   const on=()=>{if(W.q==='how')return go('src','amt');W.src[W.at0]=W.ed;W.edDone=1;welSrc();go('inc')};
   const err=t=>{$('w-err').textContent=t};
   if(k==='back'&&W.add&&!W.past.length)return closeWelcome();
-  if(k==='login'){closeWelcome();useAcct(accounts()[0].pre);return render()}
+  if(k==='login'){closeWelcome();wantIn=true;return render()}
   if(k==='back'){
     const [s,q,at]=W.past.pop()||['hi','',0];
     if(s==='src'&&(at!==W.at0||W.edDone)){W.at0=at;W.ed=W.src[at]?{...W.src[at]}:newPay();W.edDone=0}
@@ -1689,32 +1747,25 @@ function welFinish(){
 }
 // opens by itself only when nothing has ever been saved
 function maybeWelcome(){
+  if(!ses&&wantIn||G?.step==='reset')return;
   if(W?.add)return;
   if(W&&!untouched())closeWelcome();
   else if(!W&&untouched()&&!prefs().welcomed)openWelcome();
 }
 
 /* ---------- login: comes right after the welcome, then each time the app opens ----------
-   Only salted hashes are saved, never the password. `key` changes with the password, so a device that stayed logged in is asked again */
-let G=null,openKey='',wiping=false,madeNow=false;// madeNow: the welcome was just finished
-const login=()=>docs.get('login');
-const canHash=()=>!!window.crypto?.subtle;
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const rnd=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
-async function scramble(text,salt){
-  const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(text),'PBKDF2',false,['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:310000},k,256));
-}
+   The server checks the password; this device only ever holds a pass that runs out */
+let G=null,wiping=false,madeNow=false;// madeNow: the welcome was just finished
+const login=()=>ses?{email:ses.user.email}:null;
 const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const kept=()=>{try{return localStorage.getItem('budget-login')||''}catch(e){return ''}};
-const keep=k=>{try{k?localStorage.setItem('budget-login',k):localStorage.removeItem('budget-login')}catch(e){}};
-const locked=()=>{const l=login();return !!l&&openKey!==l.key&&kept()!==l.key};
+const locked=()=>!ses;
 function maybeLogin(){
-  if(untouched()){wiping=false;if(G)closeLogin();return}
-  if(W||wiping)return;
-  if(locked()){if(!G||!['in','forgot','reset'].includes(G.step))openLogin('in')}
-  else if(!login()&&synced&&canHash()){if(!G)openLogin('new')}
-  else if(G?.step==='new'&&login())closeLogin();// made on another device meanwhile
+  if(G&&(G.busy||['reset','sent','change'].includes(G.step)))return;
+  if(ses){wiping=false;if(G)closeLogin();return}
+  if(W)return;
+  if(wantIn){if(!G||!['in','forgot'].includes(G.step))openLogin('in')}
+  else if(!untouched()){if(!G)openLogin('new')}
+  else if(G)closeLogin();
 }
 function openLogin(step){
   if(!G){
@@ -1729,18 +1780,19 @@ function openLogin(step){
 }
 function closeLogin(){G=null;$('log')?.remove();document.querySelectorAll('[inert]').forEach(x=>x.inert=false)}
 function drawLogin(){
-  const s=G.step,nm=accounts().length<2&&prefs().name,
+  const s=G.step,nm='',
     f=(id,t,a)=>`<div class="lgf"><label for="${id}">${t}</label><span class="lgi"><input id="${id}" ${a}></span></div>`,
     mail=v=>f('g-mail','Email',`type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" value="${esc(v||'')}"`),
     pw=(id,t,ac,ph='')=>`<div class="lgf"><label for="${id}">${t}</label><span class="lgi pw"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="${ph}"><button type="button" data-l="eye" aria-label="Show password" aria-pressed="false">Show</button></span></div>`,
-    P='At least 8 characters';
+    P='At least 8 characters',HAVE='<button type="button" class="link" data-l="have">I already have an account</button>';
   const [h,p,body,btn,link]={
-    new:[madeNow?'To see your new budget, make an account':'Make an account',madeNow?'':'So only you can open your budget.',mail()+pw('g-new','Password','new-password',P),'Make my account'],
+    new:[madeNow?'To see your new budget, make an account':'Make an account',madeNow?'':'So only you can open your budget.',mail()+pw('g-new','Password','new-password',P),'Make my account',HAVE],
+    sent:[...(G.t||['','']),'','Log in'],
     in:['Welcome back'+(nm?', '+esc(nm):''),'',mail()+pw('g-pw','Password','current-password')+`<button type="button" class="wchk" role="checkbox" aria-checked="false" id="g-keep" data-l="keep">${TICK}<span>Keep me logged in</span></button>`,'Log in','<button type="button" class="btn lg2" data-l="forgot">Forgot password?</button><button type="button" class="link" data-l="create">Create a new account</button>'],
     forgot:['Forgot your password?','Type your email to reset it.',mail(),'Reset password'],
-    reset:['Make a new password','',pw('g-new','New password','new-password',P),'Save and log in'],
+    reset:['Make a new password',G.s?'For '+G.s.user.email:'',pw('g-new','New password','new-password',P),'Save and log in'],
     change:['Change your password','',pw('g-pw','Current password','current-password')+pw('g-new','New password','new-password',P),'Save password']}[s];
-  $('log').innerHTML=`<div class="weli"><div class="welt">${['forgot','reset','change'].includes(s)?`<button class="ib" data-l="back" aria-label="Back">${ICON.l}</button>`:'<span></span>'}<span></span></div><form class="welb in" novalidate><h1 id="g-h" tabindex="-1">${h}</h1>${p?`<p>${p}</p>`:'<p></p>'}${body}<div class="err" id="g-err" role="alert"></div><button class="btn" id="g-ok">${btn}</button>${link||''}</form></div>`;
+  $('log').innerHTML=`<div class="weli"><div class="welt">${['forgot','change'].includes(s)?`<button class="ib" data-l="back" aria-label="Back">${ICON.l}</button>`:'<span></span>'}<span></span></div><form class="welb in" novalidate><h1 id="g-h" tabindex="-1">${h}</h1>${p?`<p>${esc(p)}</p>`:'<p></p>'}${body}<div class="err" id="g-err" role="alert"></div><button class="btn" id="g-ok">${btn}</button>${link||''}</form></div>`;
   $('g-h').focus({preventScroll:true});
 }
 function logAct(k,b){
@@ -1748,39 +1800,46 @@ function logAct(k,b){
   if(k==='eye'){const i=b.parentElement.querySelector('input'),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}
   else if(k==='keep')b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');
   else if(k==='forgot')openLogin('forgot');
-  else if(k==='create'){closeLogin();useAcct('a_'+rnd(4)+'_',true);render()}
+  else if(k==='create'){closeLogin();ls.set('budget-draft',null);startTrial()}
+  else if(k==='have'){wantIn=true;openLogin('in')}
   else if(k==='back')G.step==='change'?closeLogin():openLogin('in');
 }
 // logged in: into the app, with the big number counting up
-function enter(key,stay){madeNow=false;openKey=key;keep(stay?key:'');closeLogin();scrollTo(0,0);render();rollUp()}
-const byMail=v=>accounts().find(a=>a.email===v.trim().toLowerCase());
+function enter(){madeNow=false;closeLogin();scrollTo(0,0);render();rollUp()}
+const HOME=()=>encodeURIComponent(location.origin+location.pathname);
+const SAY={invalid_credentials:'That email or password isn’t right.',email_not_confirmed:'Tap the link in your email first.',user_already_exists:'That email already has an account.',email_exists:'That email already has an account.',weak_password:'Pick a stronger password.',same_password:'Pick a password you haven’t used before.',email_address_invalid:'That email doesn’t look right.',email_address_not_authorized:'We can’t send email to that address yet.',signup_disabled:'New accounts are closed right now.'};
+const why=e=>e.status===429?'Too many tries. Wait a bit and try again.':!e.status?'No connection. Try again.':SAY[e.code]||'Something went wrong. Try again.';
 async function logGo(){
   if(!G||G.busy)return;
-  const g=G,s=g.step,v=id=>$(id)?.value||'',err=(t,id)=>{$('g-err').textContent=t;$(id)?.focus()},old=s==='in'?byMail(v('g-mail')):g.acc||login();
-  if((s==='new'||s==='forgot')&&!mailOk(v('g-mail').trim()))return err('Type your email.','g-mail');
-  if(s==='new'&&byMail(v('g-mail')))return err('That email already has an account.','g-mail');
+  const g=G,s=g.step,v=id=>$(id)?.value||'',err=(t,id)=>{$('g-err').textContent=t;$(id)?.focus()};
+  if(s==='sent')return openLogin('in');
+  if($('g-mail')&&!mailOk(v('g-mail').trim()))return err('Type your email.','g-mail');
   if(s==='in'&&!v('g-pw'))return err('Type your password.','g-pw');
   if(s==='change'&&!v('g-pw'))return err('Type your current password.','g-pw');
-  if(s==='forgot'){const a=byMail(v('g-mail'));if(!a)return err('No account with that email.','g-mail');openLogin('reset');G.acc=a;return}
-  if(s!=='in'&&v('g-new').length<8)return err('Use at least 8 characters.','g-new');
-  const mail=v('g-mail').trim().toLowerCase(),pw=v('g-pw'),nw=v('g-new'),stay=$('g-keep')?.getAttribute('aria-checked')==='true';
+  if($('g-new')&&v('g-new').length<8)return err('Use at least 8 characters.','g-new');
+  const email=v('g-mail').trim().toLowerCase(),pw=v('g-pw'),nw=v('g-new'),stay=$('g-keep')?.getAttribute('aria-checked')==='true';
+  const logIn=(email,password)=>call('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}).then(toSes);
+  const setPw=async x=>{const t=await pass(x);await call('/auth/v1/user',{method:'PUT',body:{password:nw},token:t});await call('/auth/v1/logout?scope=others',{method:'POST',token:t}).catch(()=>{})};// other devices are asked again
   g.busy=true;$('g-ok').disabled=true;
-  const fail=(t,id)=>{if(G!==g)return;g.busy=false;$('g-ok').disabled=false;err(t,id)};
   try{
     if(s==='new'){
-      const salt=rnd(16),hash=await scramble(nw,salt),key=rnd(16);if(G!==g)return;
-      openKey=key;if(trial){trial=false;repBusy=true;[...docs].forEach(([k,d])=>put(k,d));repBusy=false}
-      put('login',{kind:'login',email:mail,salt,hash,key});enter(key,false);return}
-    if(s==='in'){
-      const ok=await scramble(pw,old?.salt||'-')===old?.hash;if(G!==g)return;
-      if(ok&&old.pre!==acct)useAcct(old.pre);
-      return ok?enter(old.key,stay):fail('That email or password isn’t right.','g-pw')}
-    if(s==='change'&&await scramble(pw,old.salt)!==old.hash)return fail('Your current password isn’t right.','g-pw');
-    const salt=rnd(16),hash=await scramble(nw,salt),key=rnd(16);if(G!==g)return;
-    const was=kept()===old.key;if(g.acc&&g.acc.pre!==acct)useAcct(g.acc.pre);openKey=key;put('login',{kind:'login',email:old.email,salt,hash,key});enter(key,was);toast('Password changed');
-  }catch(e){fail('Something went wrong. Try again.')}
+      const d=await call('/auth/v1/signup?redirect_to='+HOME(),{method:'POST',body:{email,password:nw}});if(G!==g)return;
+      if(!d.access_token){
+        if(d.identities&&!d.identities.length)throw Object.assign(new Error(),{status:422,code:'user_already_exists'});
+        saveDraft(email);trial=false;wantIn=true;clearAll();openLogin('sent');G.t=['One more step',`Tap the link we sent to ${email}. Then log in here.`];drawLogin();return}
+      const n=toSes(d),list=[...docs];ses=n;store(n,false);trial=false;wantIn=false;ls.set('budget-seen',1);pend.clear();moveIn(list);g.busy=false;return enter()}
+    if(s==='in'){const n=await logIn(email,pw);if(G!==g)return;await openSes(n,stay);g.busy=false;return enter()}
+    if(s==='forgot'){await call('/auth/v1/recover?redirect_to='+HOME(),{method:'POST',body:{email}});if(G!==g)return;
+      openLogin('sent');G.t=['Check your email',`If ${email} has an account, we sent a link to reset the password.`];drawLogin();return}
+    if(s==='reset'){await setPw(g.s);await openSes(g.s,false);g.busy=false;enter();toast('Password changed');return}
+    if(s==='change'){const n=await logIn(ses.user.email,pw).catch(e=>{throw e.code==='invalid_credentials'?Object.assign(e,{say:'Your current password isn’t right.'}):e});
+      const st=!!ses.stay;await setPw(n);ses=n;store(n,st);g.busy=false;enter();toast('Password changed')}
+  }catch(e){if(G!==g)return;g.busy=false;$('g-ok').disabled=false;err(e.say||why(e),['invalid_credentials','email_not_confirmed'].includes(e.code)?'g-pw':/email|user/.test(e.code||'')?'g-mail':'')}
 }
-function logOut(){openKey='';keep('');closeSheet();Object.assign(S,{tab:'budget',mode:'planned',q:''});openLogin('in')}
+async function logOut(){
+  const s=ses;closeSheet();if(pend.size)await flush();
+  if(s!==ses)return;signedOut();pass(s).then(t=>call('/auth/v1/logout?scope=local',{method:'POST',token:t})).catch(()=>{});
+}
 
 /* ---------- sample data (user-initiated, removable) ---------- */
 function loadSample(){
