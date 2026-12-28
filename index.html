@@ -433,12 +433,9 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .obfix{animation:obpulse 1.6s ease-in-out infinite}
 .ob.obfix.pop{animation:obpop .35s ease-out both,obpulse 1.6s .35s ease-in-out infinite}
 }
-.obtop{cursor:pointer;font-family:inherit;margin-inline-start:6px;background:var(--card)}
 .obgo{cursor:pointer;font-family:inherit;margin-inline-start:6px;color:var(--dred);border-color:var(--dred);background:none}.obgo:hover{background:var(--rfill);color:#fff}
-.obtop:hover{background:var(--rfill);color:#fff}
 .row.hit{border-radius:10px;outline:2px solid var(--neg);outline-offset:4px}
 @media(prefers-reduced-motion:no-preference){
-.obtop{animation:obpulse 1.6s ease-in-out infinite}
 .row.hit{animation:obhit 1.6s ease-out forwards}
 @keyframes obpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--neg) 45%,transparent)}50%{transform:scale(1.06);box-shadow:0 0 0 5px color-mix(in srgb,var(--neg) 0%,transparent)}}
 @keyframes obhit{0%,60%{outline-color:var(--neg)}100%{outline-color:transparent}}
@@ -453,13 +450,15 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .ititle{padding-left:0!important;text-align:left!important;font-size:inherit!important}h1.ititle{font-size:24px!important}
 .chip,.accf .link{position:relative}.chip::after{content:"";position:absolute;inset:-4px 0}.accf .link:last-child{min-width:44px;text-align:right}
 .ikey{margin-top:6px}.ikey button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left}.ikey i{flex:none;width:12px;height:12px;border-radius:4px}.ikey span{flex:1;min-width:0;overflow-wrap:anywhere}.ikey b{font-weight:600}
-.adds .add,.hero .adds .add{border-radius:12px;min-height:48px;font-size:15px;font-weight:600}.adds .add.alt{box-shadow:inset 0 0 0 1px var(--brand)}.hero .adds .add{flex:1}.adds.two{gap:10px;margin-bottom:10px}.hero .adds+.todo{margin-top:10px}
-.todo{--tc:var(--brand2);--tint:color-mix(in srgb,var(--tc) 11%,var(--card));margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}.todo.red{--tc:var(--neg)}.hero .todo{margin:16px 0 0}.hero:has(.todo){padding-bottom:22px}
-.tdr{display:flex;align-items:center;gap:10px}.tdr>i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--tc);font:inherit;font-size:13px;font-weight:700;line-height:1;font-style:normal}
-.todo p,.hero .todo p{flex:1;min-width:0;margin:0;color:var(--ink);font-size:15px;line-height:1.3;overflow-wrap:anywhere}.todo p b{display:block;font-weight:600}.todo p span{display:block;margin-top:1px;font-size:13.5px;color:var(--mute)}
-.todo button{position:relative;flex:none;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--tint);color:var(--tc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.todo button:active{opacity:.7}.todo .ar{flex:none;width:14px;height:14px;transition:transform .2s}.todo [aria-expanded=true] .ar{transform:rotate(180deg)}.todo [aria-expanded]{display:flex;align-items:center;gap:5px;background:none;padding:0 2px}.todo button::after{content:"";position:absolute;inset:-4px 0}
-.tdl{display:flex;align-items:center;gap:10px;min-height:46px;margin-left:32px;border-top:1px solid var(--line);font-size:15px}#td-l{margin-top:9px}#td-l .tdl:last-child{margin-bottom:-6px}@media(prefers-reduced-motion:no-preference){#td-l:not([hidden]){animation:welfd .2s ease-out}}.tdl span{flex:1;min-width:0;overflow-wrap:anywhere}.tdl em{font-style:normal;font-weight:600;color:var(--neg);white-space:nowrap}
-@media(max-width:350px){.tdl{margin-left:0;font-size:14px}}
+.adds .add,.hero .adds .add{border-radius:12px;min-height:48px;font-size:15px;font-weight:600}.adds .add.alt{box-shadow:inset 0 0 0 1px var(--brand)}.hero .adds .add{flex:1}.adds.two{gap:10px;margin-bottom:10px}
+.todo{--tc:var(--brand2);position:sticky;top:calc(var(--hh,0px) - 1px);z-index:4;margin:-14px -16px 14px;padding:2px 20px;background:color-mix(in srgb,var(--tc) 9%,var(--card));border-bottom:1px solid var(--line);color:var(--ink);font-size:15px}.todo.red{--tc:var(--neg)}
+.todo:has(+.hero){margin-bottom:0}.todo+.hero{margin-top:0}.todo~.hero{padding-top:26px}
+.tdr{display:flex;align-items:center;gap:12px;min-height:44px}.tdr>b{flex:1;min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.todo .fr,.far .todo .nr{display:none}.far .todo .fr{display:inline}
+.todo button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--tc);font:inherit;font-weight:700;cursor:pointer}.todo button:active{opacity:.6}
+.todo [aria-expanded]{display:flex;align-items:center;gap:5px}.todo .ar{flex:none;width:14px;height:14px;transition:transform .2s}.todo [aria-expanded=true] .ar{transform:rotate(180deg)}
+#td-l{max-height:46vh;overflow:auto;padding-bottom:4px}.tdl{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px solid color-mix(in srgb,var(--tc) 16%,transparent)}.tdl span{flex:1;min-width:0;overflow-wrap:anywhere}.tdl em{font-style:normal;color:var(--mute);white-space:nowrap}
+.strip #bn.late .banner:not(.serr){display:none}
+@media(prefers-reduced-motion:no-preference){.todo.go{animation:strip .4s cubic-bezier(.2,.8,.2,1)}@keyframes strip{from{transform:translateY(-100%);opacity:0}}#td-l:not([hidden]){animation:welfd .2s ease-out}}
 [data-dot]{position:relative}[data-dot]::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--brand);opacity:.8}[data-dot="2"]::after{background:var(--rfill)}nav [data-dot]::after{top:8px;left:calc(50% + 12px)}.seg [data-dot]::after{top:7px;right:9px}
 .sch.had{color:var(--mute)}.sch.had>span{padding-right:13px}.cpk .add,.cpk #cp-s{scroll-margin:70px 0 96px}.cpk div.wchk{cursor:default}.cpk .wchk{min-height:56px}.cpk .wown{margin-top:16px}.cpk .err:empty{display:none}.cpk .acts .btn:first-child{flex:0 0 96px}
 .qln{margin:0;text-align:center;color:var(--mute);font-size:14px}.qlt{margin:8px 0 6px;text-align:center}.qlt b,.qlt span{display:block;overflow-wrap:anywhere}.qlt b{font-size:26px;font-weight:800;outline:0}.qlt span{margin-top:2px;color:var(--mute);font-size:16px}
@@ -874,6 +873,7 @@ function render(){
   if(!rolled){rolled=true;setTimeout(rollUp,0)}
   ({budget:vBudget,tx:vTx,ins:vIns})[S.tab]();
   document.querySelectorAll('.seg [data-mode]').forEach(b=>dot(b,nd[b.dataset.mode]));
+  strip();lateLine();
   if(S.tab!=='ins'){if(rollNext)rollAt=performance.now();rollOn()}rollNext=false;
   if(saveErr){$('bn').insertAdjacentHTML('beforeend',`<div class="banner serr" role="status"><b class="neg">${esc(saveErr)}</b></div>`);$('bn').lastElementChild.style.bottom=document.querySelector('body>nav').offsetHeight+'px'}
   maybeWelcome();maybeLogin();upgrade();runReps();watchOver();
@@ -892,7 +892,6 @@ const REP='<svg class="rpi" viewBox="0 0 24 24" fill="none" stroke="currentColor
 // the small arrow that marks anything that drops open
 const CV='&nbsp;<i class="cv" aria-hidden="true"></i>';
 const seenOver=new Set();
-function topBadge(n,whole){if(!n&&!whole)return '';const lbl=n?`${n} over budget`:'Over budget!';return ` <button class="ob obtop" data-act="jumpover" aria-label="${lbl} Jump to the first over-budget label">${lbl}</button>`}
 function fixBadge(k,it){const fresh=!seenOver.has(k);seenOver.add(k);return `<button class="ob obfix${fresh?' pop':''}" data-act="fix" data-item="${esc(it.id)}" aria-label="Over budget. Fix ${esc(it.name)}">Over budget!</button>`}
 function badge(k){const fresh=!seenOver.has(k);seenOver.add(k);return `<span class="ob${fresh?' pop':''}" role="status">Over budget!</span>`}
 function vBudget(){
@@ -902,11 +901,10 @@ function vBudget(){
   $('hd').innerHTML=monthHead(mName(m))+`<div class="seg" role="group" aria-label="View">${[['income','Income'],['planned','Budget'],['spent','Spending']].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${S.mode===k}">${n}</button>`).join('')}</div>`;
   const pInc=incAvail(m,p,sp),pExp=sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0)));
   const tot=monthTotals(m);
-  const overN=expG().flatMap(g=>g.items).filter(i=>(sp[i.id]||0)>(p[i.id]||0)+.004).length;
   let bn;
   if(S.mode==='income')bn=`<b>${money(tot.inc)}</b> income so far`;
-  else if(S.mode==='planned'){const l=Math.round((pInc-pExp)*100)/100;bn=!pInc&&!pExp?`Add your income to start`:l<0?`<b class="neg">${money(-l)}</b> over budget${pInc?' <button class="ob obgo" aria-label="Lower my budget" data-act="lower">Lower it</button>':''}`:`<b>${money(l)}</b> left to budget`}
-  else{const l=pExp-tot.exp;bn=l>=0?`<b>${money(l)}</b> left to spend${topBadge(overN,false)}`:`<b class="neg">${money(-l)}</b> overspent${topBadge(overN,true)}`}
+  else if(S.mode==='planned'){const l=Math.round((pInc-pExp)*100)/100;bn=!pInc&&!pExp?`Add your income to start`:l<0?`<b class="neg">${money(-l)}</b> over budget`:`<b>${money(l)}</b> left to budget`}
+  else{const l=pExp-tot.exp;bn=l>=0?`<b>${money(l)}</b> left to spend`:`<b class="neg">${money(-l)}</b> overspent`}
   $('bn').innerHTML=`<div class="banner">${bn}</div>`;$('bn').className='late';
   const isOver=it=>(sp[it.id]||0)>(p[it.id]||0)+.004;
   const val=(it,inc)=>{const pl=p[it.id]||0,s=sp[it.id]||0;
@@ -920,10 +918,10 @@ function vBudget(){
     const row=({g,sv,l})=>{if(isFlat(g)){const it=g.items[0],v=isOver(it);return `<section class="sg"><div class="row one ${v?'ovr':''}"><div class="str"><button class="nm" data-act="item" data-item="${esc(it.id)}">${esc(it.name)}</button>${cell(sv,l)}</div>${v?fixBadge(m+'-'+it.id,it):''}</div></section>`}const o=S.sopen.has(g.id);return `<section class="sg ${o?'open':''}"><button type="button" class="str" data-act="stoggle" data-g="${esc(g.id)}" aria-expanded="${o}"><span>${esc(g.name)}${CV}${!o&&l>=-0.004&&g.items.some(isOver)?'<i class="flag" role="img" aria-label="Something in here is over budget"></i>':''}</span>${cell(sv,l)}</button>`+(o?`<div class="stx">${g.items.map(it=>{const v=isOver(it);return `<div class="row ${v?'ovr':''}"><div class="str sub"><button class="nm" data-act="item" data-item="${esc(it.id)}">${esc(it.name)}</button>${cell(sp[it.id]||0,Math.round(((p[it.id]||0)-(sp[it.id]||0))*100)/100)}</div>${v?fixBadge(m+'-'+it.id,it):''}</div>`}).join('')||'<p class="note">Nothing in here yet.</p>'}<button class="link" data-act="ghist" data-g="${esc(g.id)}">See spending</button></div>`:'')+'</section>'};
     const two=twoParts(gs),HD=t=>`<div class="sth"><span>${t}</span><span>Spent</span><span>Left</span></div>`;
     const l=Math.round((pExp-tot.exp)*100)/100,big=money(Math.abs(l));
-    const overCard=()=>{const o=gs.flatMap(g=>g.items).filter(isOver).map(it=>({it,a:(sp[it.id]||0)-(p[it.id]||0)})).sort((a,b)=>b.a-a.a),at=x=>`data-act="fix" data-item="${esc(x.it.id)}" aria-label="Cover ${esc(x.it.name)}"`;
-      if(!o.length)return l<-0.004&&loose>0.004&&gs.length?todo(1,'Unlabeled purchases put you over',`${money(loose)} has no label yet.`,'Label them','data-act="qlabel"'):'';if(o.length===1)return todo(1,`${esc(o[0].it.name)} is ${money(o[0].a)} over`,'Move money here to cover it.','Cover it',at(o[0]));
-      return todo(1,`${o.length} categories over budget`,'Move money to cover them.',`<span>See ${S.tdo?'less':'more'}</span><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>`,`data-act="tdmore" aria-expanded="${!!S.tdo}" aria-controls="td-l"`,`<div id="td-l"${S.tdo?'':' hidden'}>`+o.map(x=>`<div class="tdl"><span>${esc(x.it.name)}</span><em>${money(x.a)} over</em><button type="button" ${at(x)}>Cover it</button></div>`).join('')+'</div>')};
-    return hero(l<0?'Overspent':'Left to spend',big,l<0,pExp?tot.exp/pExp:tot.exp?1:0,`${money(tot.exp)} spent of ${money(pExp)}`,`<div class="adds">${addBtn('expense','Add expense')}</div>${overCard()}`)+(gs.length||loose>0.004?`
+    const overCard=()=>{const o=gs.flatMap(g=>g.items).filter(isOver).map(it=>({it,a:(sp[it.id]||0)-(p[it.id]||0)})).sort((a,b)=>b.a-a.a),far=`${big} ${l<0?'overspent':'left to spend'}`,at=x=>`data-act="fix" data-item="${esc(x.it.id)}" aria-label="Cover ${esc(x.it.name)}"`;
+      if(!o.length)return l<-0.004&&loose>0.004&&gs.length?todo(1,'Unlabeled purchases put you over','Label them','data-act="qlabel"',far):'';if(o.length===1)return todo(1,`${esc(o[0].it.name)} is ${money(o[0].a)} over`,'Cover it',at(o[0]),far);
+      return todo(1,`${o.length} categories over budget`,`<span>See ${S.tdo?'less':'more'}</span><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>`,`data-act="tdmore" aria-expanded="${!!S.tdo}" aria-controls="td-l"`,far,`<div id="td-l"${S.tdo?'':' hidden'}>`+o.map(x=>`<div class="tdl"><span>${esc(x.it.name)}</span><em>${money(x.a)} over</em><button type="button" ${at(x)}>Cover it</button></div>`).join('')+'</div>')};
+    return hero(l<0?'Overspent':'Left to spend',big,l<0,pExp?tot.exp/pExp:tot.exp?1:0,`${money(tot.exp)} spent of ${money(pExp)}`,overCard())+(gs.length||loose>0.004?`
       <div class="stm${wide>11?'':' fit'}" style="--cw:${wide>11?wide*7.3:wide*9.2+6}px;--cf:${wide>11?14:16}px;--cn:${wide>11?15:17}px">${two?'':HD('')}${two?inTwo(gs,g=>row(all.find(x=>x.g===g)),t=>t==='Cover first'?HD(t):`<div class="plab">${t}</div>`):all.map(row).join('')}${loose>0.004?`<button type="button" class="str" data-tab="tx"><span>Unlabeled</span><span class="m">${money(loose)}</span><span class="m">–</span></button>`:''}</div>`:'')+emptyBudget()};
   const hasPlan=Object.keys(rawPlan(m)).length,prev=plan(addM(m,-1));
   const none=!expG().length;
@@ -933,8 +931,15 @@ function vBudget(){
 }
 // the big number with its bar, shared by Budget and Spending
 const addBtn=(k,t,alt)=>`<button type="button" class="add${alt?' alt':''}" data-add="${k}">+ ${t}</button>`;
-// something to do: what is wrong, what to do about it, and one button. Same look on every page; red only when money is over
-const todo=(red,title,text,btn,attr,more='')=>`<section class="todo${red?' red':''}" aria-label="To do"><div class="tdr"><i aria-hidden="true">!</i><p><b>${title}</b><span>${text}</span></p>${btn?`<button type="button" ${attr}>${btn}</button>`:''}</div>${more}</section>`;
+// something to do: a thin strip under the top of the page with a few words and one thing to tap; red only when money is over.
+// far: what it says once the big number has scrolled out of sight
+const todo=(red,title,btn,attr,far='',more='')=>`<section class="todo${red?' red':''}" aria-label="To do"><div class="tdr"><b>${far?`<span class="nr">${title}</span><span class="fr">${far}</span>`:title}</b><button type="button" ${attr}>${btn}</button></div>${more}</section>`;
+let stripWas='';
+function strip(){
+  const mn=$('mn'),t=mn.querySelector('.todo'),key=t?[S.tab,S.mode,S.month].join():'';
+  if(t){mn.prepend(t);if(key!==stripWas)t.classList.add('go')}
+  stripWas=key;document.body.classList.toggle('strip',!!t);
+}
 // which pages have something to do right now: 2 when money is over, 1 for anything else
 function needs(){
   const m=S.month,p=plan(m),sp=spentBy(m),its=expG().flatMap(g=>g.items),l=its.length?Math.round((incAvail(m,p,sp)-sum(its.map(i=>p[i.id]||0)))*100)/100:0;
@@ -945,7 +950,7 @@ const hero=(label,big,neg,f,sub,btn)=>`<div class="hero" id="hero"><small>${labe
 function incomeList(m,p,sp,val,got,exp){
   const its=incomeG().items,loose=Math.round((got-sum(its.map(i=>sp[i.id]||0)))*100)/100;
   const big=Math.max(...its.map(i=>Math.max(money(p[i.id]||0).length,money(sp[i.id]||0).length)),money(loose).length)>11;
-  return hero('Income so far',money(got),false,exp?got/exp:0,exp?`of ${money(exp)} expected`:'Type what you expect to earn below',`<div class="adds">${addBtn('income','Add income')}</div>`)+
+  return hero('Income so far',money(got),false,exp?got/exp:0,exp?`of ${money(exp)} expected`:'Type what you expect to earn below','')+
     `<div class="icds" style="--cf:${big?15:17}px">${its.map(it=>`<div class="inr"><button class="nm" data-act="item" data-item="${esc(it.id)}">${esc(it.name)}${repOn(it.id,m)?REP:''}</button><div class="icc"><div><label for="p-${esc(it.id)}">Expected</label>${val(it)}</div><div><span>Received</span><b class="${sp[it.id]?'':'z'}">${money(sp[it.id]||0)}</b></div></div></div>`).join('')}${loose>0.004?`<button type="button" class="inr" data-tab="tx"><span class="nm">Unlabeled</span><span class="icc"><span></span><span><span>Received</span><b>${money(loose)}</b></span></span></button>`:''}</div>
     <button class="wide" data-act="addsrc">+ Add income source</button><button class="link" data-act="ghist" data-g="income">See income by month</button>`;
 }
@@ -956,9 +961,9 @@ function budgetList(m,p,sp,val){
   // the first line above the cards also holds the two ways to change the list
   const top=t=>`<div class="plab ctop"><span>${t}</span><span>${expG().length>1?'<button type="button" data-act="order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>Reorder</button>':''}<button type="button" data-act="addany">+ Add category</button></span></div>`;
   const row=g=>`<section class="cat" data-c="${esc(g.id)}">${isFlat(g)?rows(g).replace('class="isr"','class="isr one"'):`<div class="acch" data-g="${esc(g.id)}"><button type="button" class="accn" data-act="ghist" data-g="${esc(g.id)}" aria-label="${esc(g.name)}. See spending">${esc(g.name)}</button><b class="acct">${money(gt(g))}</b></div>${rows(g)}`}<div class="accf"><button class="link" data-act="addsub" data-g="${esc(g.id)}" aria-label="Add a subcategory to ${esc(g.name)}">+ Add subcategory</button><button class="link" data-act="group" data-g="${esc(g.id)}" aria-label="Edit ${esc(g.name)}">Edit</button></div></section>`;
-  return hero(l<0?'Over budget':'Left to budget',money(Math.abs(l)),l<0,pInc?pExp/pInc:pExp?1:0,pInc||pExp?`${money(pExp)} planned of ${money(pInc)}`:'Add your income to start',!expG().length?'':!pInc?todo(0,'Add your income first','Then you can plan where it goes.','Add income','data-mode="income"')
-    :l<0?todo(1,'Over your income',`Lower your budget by ${money(-l)}.`,'Lower it','data-act="lower"')
-    :l>0?todo(0,'Money left to budget','Add it to your categories.','Budget now','data-act="budgetnow"'):'')+
+  return hero(l<0?'Over budget':'Left to budget',money(Math.abs(l)),l<0,pInc?pExp/pInc:pExp?1:0,pInc||pExp?`${money(pExp)} planned of ${money(pInc)}`:'Add your income to start',!expG().length?'':!pInc?todo(0,'Add your income first','Add income','data-mode="income"')
+    :l<0?todo(1,'Planned more than your income','Lower it','data-act="lower"',`${money(-l)} over your income`)
+    :l>0?todo(0,'Money left to budget','Budget now','data-act="budgetnow"',`${money(l)} left to budget`):'')+
     `<div class="accs"${expG().length?'':' hidden'}>${twoParts(expG())?'':top('Categories')}${inTwo(expG(),row,t=>t==='Cover first'?top(t):`<div class="plab">${t}</div>`)}</div>`;
 }
 
@@ -976,7 +981,7 @@ function vTx(){
   const by={};shown.forEach(t=>(by[monthOf(t.date)]??=[]).push(t));
   const chips=`<div class="chips">${[['all','All'],['expense','Expenses'],['income','Income']].map(([k,l])=>`<button class="chip" data-kind="${k}" aria-pressed="${S.kind===k}">${l}</button>`).join('')}</div>`;
   const inc=S.kind==='income',tot=S.kind!=='all'&&shown.length?`<section class="card tin${inc?'':' ex'}"><span>Total ${inc?'income':'expenses'}</span><b>${money(sum(shown.map(t=>t.amount)))}</b></section>`:'';
-  $('mn').innerHTML=`<div class="adds two">${addBtn('expense','Expense')}${addBtn('income','Income',1)}</div>`+(un?todo(0,`${un} need${un===1?'s':''} a label`,'Labels show where your money goes.',`Label ${un===1?'it':'them'}`,'data-act="qlabel"'):'')+chips+tot+(shown.length?Object.entries(by).map(([m,a])=>{const e=sum(a.filter(t=>t.type===(inc?'income':'expense')).map(t=>t.amount));return `<section class="card"><div class="gh"><h2 style="font-size:17px">${mName(m)}</h2><span class="note" style="margin:0">${a.length} · ${money(e)} ${inc?'in':'out'}</span></div>${a.map(t=>txRow(t,im)).join('')}</section>`}).join('')
+  $('mn').innerHTML=`<div class="adds two">${addBtn('expense','Expense')}${addBtn('income','Income',1)}</div>`+(un?todo(0,`${un} need${un===1?'s':''} a label`,`Label ${un===1?'it':'them'}`,'data-act="qlabel"'):'')+chips+tot+(shown.length?Object.entries(by).map(([m,a])=>{const e=sum(a.filter(t=>t.type===(inc?'income':'expense')).map(t=>t.amount));return `<section class="card"><div class="gh"><h2 style="font-size:17px">${mName(m)}</h2><span class="note" style="margin:0">${a.length} · ${money(e)} ${inc?'in':'out'}</span></div>${a.map(t=>txRow(t,im)).join('')}</section>`}).join('')
    :`<div class="card empty"><h3>${q?'Nothing matches':'No transactions yet'}</h3><p>${q?'Try another word.':'Use the buttons above to add a purchase or a paycheck.'}</p></div>`);
 }
 
@@ -1533,13 +1538,14 @@ function rollOn(){
 }
 // the slim money line only slides in once the big number has scrolled away
 function washBar(){document.querySelector('meta[name=theme-color]').content=$('hero')?isDark()?'#16302a':'#d3e3d6':isDark()?'#111815':'#f6f2e8'}
-function lateLine(){washBar();const h=$('hero');$('bn').classList.toggle('show',!!h&&h.getBoundingClientRect().bottom<document.querySelector('header').offsetHeight+20)}
+function lateLine(){washBar();const h=$('hero'),hh=document.querySelector('header').offsetHeight,far=!!h&&h.getBoundingClientRect().bottom<hh+20;$('bn').classList.toggle('show',far);document.body.classList.toggle('far',far);document.body.style.setProperty('--hh',hh+'px')}
+addEventListener('resize',lateLine);
 addEventListener('scroll',lateLine,{passive:true});
 // bring the first over-budget category to the middle of the screen
 function jumpOver(){
   const p=plan(S.month),sp=spentBy(S.month),g=expG().find(g=>g.items.some(x=>(sp[x.id]||0)>(p[x.id]||0)+0.004));if(!g)return;
   S.tab='budget';S.mode='spent';S.sopen.add(g.id);render();
-  const r=document.querySelector('#mn .row.ovr');if(r){const off=document.querySelector('header').offsetHeight+($('bn').firstElementChild?.offsetHeight||0)+16;
+  const r=document.querySelector('#mn .row.ovr');if(r){const off=document.querySelector('header').offsetHeight+($('mn').querySelector('.todo')||$('bn').firstElementChild)?.offsetHeight+16;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;const nav=document.querySelector('nav').offsetHeight,rr=r.getBoundingClientRect(),mid=off-16+(innerHeight-(off-16)-nav)/2;scrollTo({top:Math.max(0,rr.top+scrollY+rr.height/2-mid),behavior:still?'auto':'smooth'});
   r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');r.querySelector('.nm')?.focus({preventScroll:true})}
 }
@@ -2093,7 +2099,6 @@ document.addEventListener('click',e=>{
   else if(a==='pick'||a==='budgetnow'&&!expG().length)pickSheet();
   else if(a==='budgetnow')lowerSheet(true);
   else if(a==='lower')lowerSheet();
-  else if(a==='jumpover')jumpOver();
   else if(a==='tdmore'){S.tdo=!S.tdo;$('td-l').hidden=!S.tdo;b.setAttribute('aria-expanded',S.tdo);b.querySelector('span').textContent=S.tdo?'See less':'See more';lateLine()}
   else if(a==='edit'){const t=docs.get(b.dataset.id);if(t)txSheet(t)}
   else if(a==='item')itemSheet(b.dataset.item);
