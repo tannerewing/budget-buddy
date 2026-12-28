@@ -221,7 +221,7 @@ nav button[aria-current=page]{color:var(--brand2)}
 .sh{position:relative}
 /* Lower my budget */
 .sh:has(#lw),.sh:has(#lw) .top{background:var(--bg)}#lw{padding-bottom:12px}#lw small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#lw small.neg{color:var(--neg)}#lw small:empty{display:none}
-.lwt{position:sticky;top:38px;z-index:1;background:var(--bg);padding:8px 4px 4px}.lwt b{display:block;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--neg)}.lwt b.ok,.up .lwt b,.celn.up b{color:var(--brand2)}.up .lwt b.neg{color:var(--neg)}#lw p{margin:0 4px;color:var(--mute);font-size:15px}#lw h4{margin:24px 4px 8px;font-weight:400;color:var(--mute)}
+.lwt{position:sticky;top:38px;z-index:1;background:var(--bg);padding:8px 4px 4px}.lwt b{display:block;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--neg)}.lwt b.ok,.up .lwt b,.celn.up b{color:var(--brand2)}.up .lwt b.neg{color:var(--neg)}#lw p{margin:0 4px;color:var(--mute);font-size:15px}#lw h4{margin:24px 4px 8px;font-weight:400;color:var(--mute)}#lw h4.neg{color:var(--neg);font-weight:700}
 .lwc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}.lwr{display:flex;align-items:center;gap:10px;min-height:60px;border-bottom:1px solid var(--line)}.lwr:last-child{border:0}.lwr label{flex:1;min-width:0;padding:8px 0;font-weight:700;overflow-wrap:anywhere}.lwr s{color:var(--mute);font-size:15px}
 .lam{width:108px;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:inherit;font:inherit;font-size:16px;font-weight:700;text-align:right;scroll-margin:140px 0 16px}.lwr.cut .lam{color:var(--brand2)}.lwr:focus-within s{display:none}.lwr:focus-within .pent{display:block;min-height:40px}
 .cel{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:var(--ink);display:flex;flex-direction:column;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
@@ -1580,22 +1580,25 @@ function needOf(g,i){
 }
 // up: the same screen the other way around, giving out the money that is left
 function lowerSheet(up=false){
-  const m=S.month,p0=plan(m),sp=spentBy(m),rows=expG().flatMap(g=>g.items.map(i=>({i,g,was:p0[i.id]||0,k:needOf(g,i)}))).filter(x=>up||x.was>0);
+  const m=S.month,p0=plan(m),sp=spentBy(m);let rows=expG().flatMap(g=>g.items.map(i=>({i,g,was:p0[i.id]||0,k:needOf(g,i),o:Math.max(0,Math.round(((sp[i.id]||0)-(p0[i.id]||0))*100)/100)}))).filter(x=>up||x.was>0);
   const over=()=>{const p=plan(m);return Math.round((sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0)))-incAvail(m,p,spentBy(m)))*(up?-100:100))/100};
   const start=over();if(start<=0||!rows.length)return;
+  // overspent ones: first in line for new money, and left out when cutting, unless the rest can't cover it
+  const red=up?rows.filter(x=>x.o).sort((a,b)=>b.o-a.o):[];
+  if(!up){const ok=rows.filter(x=>!x.o);if(sum(ok.map(x=>x.was))>=start-0.004)rows=ok}
   let shown=start,run=0;
   const row=x=>`<div class="lwr" data-id="${esc(x.i.id)}"><label for="l-${esc(x.i.id)}">${esc(x.i.name)}<small></small></label><s hidden>${money(x.was)}</s><input class="lam" id="l-${esc(x.i.id)}" inputmode="none" autocomplete="off" value="${x.was?money(x.was):''}" placeholder="$0.00"><button type="button" class="ent pent" data-act="pent" tabindex="-1">Enter</button></div>`;
   // your own order: most important first when filling in, least important first when cutting
-  const mine=()=>{const gs=expG().map((g,n)=>({g,n:n+1,l:rows.filter(x=>x.g===g)})).filter(x=>x.l.length);if(!up)gs.reverse();
-    return gs.map((x,k)=>`<h4>${x.n}. ${esc(x.g.name)}${k?'':': start here'}</h4><div class="lwc">${x.l.map(row).join('')}</div>`).join('')};
-  openSheet(up?'Budget my money':'Lower my budget',`<div id="lw"${up?' class="up"':''}><div class="lwt"><small id="lw-l">${up?'Left to budget':'Still to cut'}</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${expG().length>1?`<button type="button" class="lwo" id="lw-o">${ownOrder()?'Change my priorities':'Set my priorities'}</button>`:''}${ownOrder()?mine():(up?[['Needs: start here',2],['Savings and giving: next',1],['Wants: fill these last',0]]:[['Wants: start here',0],['Savings and giving: next',1],['Needs: lower these last',2]]).map(([t,k])=>{const l=rows.filter(x=>x.k===k);if(!up)l.sort((a,b)=>b.was-a.was);return l.length?`<h4>${t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange);$('lw-o')?.addEventListener('click',()=>orderSheet(()=>lowerSheet(up)))});
+  const mine=()=>{const gs=expG().map((g,n)=>({g,n:n+1,l:rows.filter(x=>x.g===g&&!red.includes(x))})).filter(x=>x.l.length);if(!up)gs.reverse();
+    return gs.map((x,k)=>`<h4>${x.n}. ${esc(x.g.name)}${k||red.length?'':': start here'}</h4><div class="lwc">${x.l.map(row).join('')}</div>`).join('')};
+  openSheet(up?'Budget my money':'Lower my budget',`<div id="lw"${up?' class="up"':''}><div class="lwt"><small id="lw-l">${up?'Left to budget':'Still to cut'}</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${expG().length>1?`<button type="button" class="lwo" id="lw-o">${ownOrder()?'Change my priorities':'Set my priorities'}</button>`:''}${red.length?`<h4 class="neg">Overspent: start here</h4><div class="lwc">${red.map(row).join('')}</div>`:''}${ownOrder()?mine():(up?[['Needs: start here',2],['Savings and giving: next',1],['Wants: fill these last',0]]:[['Wants: start here',0],['Savings and giving: next',1],['Needs: lower these last',2]]).map(([t,k])=>{const l=rows.filter(x=>x.k===k&&!red.includes(x));if(!up)l.sort((a,b)=>b.was-a.was);return l.length?`<h4>${red.length?t.replace(': start here',''):t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange);$('lw-o')?.addEventListener('click',()=>orderSheet(()=>lowerSheet(up)))});
   function note(){
     const o=over(),cut=Math.round((start-o)*100)/100,p=plan(m);
     if(up){$('lw-l').textContent=o<0?'Over your income':'Left to budget';$('lw-n').classList.toggle('neg',o<0);$('lw-p').textContent=o<0?'Lower an amount to fit your income.':'Fill in your categories until this is $0.'}
     else $('lw-p').textContent=cut>0?`You’ve cut ${money(cut)} of ${money(start)}`:`You planned ${money(start)} more than your income`;
     rows.forEach(x=>{const r=document.querySelector(`.lwr[data-id="${CSS.escape(x.i.id)}"]`),v=p[x.i.id]||0,s=sp[x.i.id]||0;
       r.classList.toggle('cut',up?v>x.was:v<x.was);r.querySelector('s').hidden=v===x.was||!x.was;
-      const n=r.querySelector('small');n.textContent=s>0?`${money(s)} spent`:'';n.classList.toggle('neg',s>v+0.004)});
+      const n=r.querySelector('small');n.textContent=up&&s>v+0.004?`${money(s-v)} over`:s>0?`${money(s)} spent`:'';n.classList.toggle('neg',s>v+0.004)});
   }
   // only this month changes, also for amounts that repeat
   function onChange(e){
@@ -1627,7 +1630,9 @@ function fixSheet(id){
     const p=plan(m),sp=spentBy(m),pl=p[id]||0,s=sp[id]||0,over=Math.round((s-pl)*100)/100;
     const pInc=incAvail(m,p,sp),pExp=sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0))),free=Math.round((pInc-pExp)*100)/100;
     const im=itemMap(),list=txs().filter(t=>t.itemId===id&&monthOf(t.date)===m).sort(byDate);
-    const src=expG().flatMap(g=>g.items.map(i=>({i,g,room:Math.round(((p[i.id]||0)-(sp[i.id]||0))*100)/100}))).filter(x=>x.i.id!==id&&x.room>=0.01).sort((a,b)=>b.room-a.room);
+    let src=expG().flatMap(g=>g.items.map(i=>({i,g,room:Math.round(((p[i.id]||0)-(sp[i.id]||0))*100)/100}))).filter(x=>x.i.id!==id&&x.room>=0.01).sort((a,b)=>b.room-a.room);
+    // a category that is overspent itself has nothing to give, except to its own subcategories
+    {const ok=src.filter(x=>x.g===im[id]?.g||x.g.items.some(i=>i.id===id)||sum(x.g.items.map(i=>(p[i.id]||0)-(sp[i.id]||0)))>=-0.004);if(ok.length)src=ok}
     const undoBtn=undo.length?`<button class="link" data-fx="undo">Undo last change</button>`:'';
     let h=`<p class="fxs">${mName(m)} · ${money(s)} spent of ${money(pl)} planned</p>`;
     if(over<=0.004){
