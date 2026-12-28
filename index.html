@@ -221,7 +221,7 @@ nav button[aria-current=page]{color:var(--brand2)}
 .sh{position:relative}
 /* Lower my budget */
 .sh:has(#lw),.sh:has(#lw) .top{background:var(--bg)}#lw{padding-bottom:12px}#lw small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#lw small.neg{color:var(--neg)}#lw small:empty{display:none}
-.lwt{position:sticky;top:38px;z-index:1;background:var(--bg);padding:8px 4px 4px}.lwt b{display:block;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--neg)}.lwt b.ok{color:var(--brand2)}#lw p{margin:0 4px;color:var(--mute);font-size:15px}#lw h4{margin:24px 4px 8px;font-weight:400;color:var(--mute)}
+.lwt{position:sticky;top:38px;z-index:1;background:var(--bg);padding:8px 4px 4px}.lwt b{display:block;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--neg)}.lwt b.ok,.up .lwt b,.celn.up b{color:var(--brand2)}.up .lwt b.neg{color:var(--neg)}#lw p{margin:0 4px;color:var(--mute);font-size:15px}#lw h4{margin:24px 4px 8px;font-weight:400;color:var(--mute)}
 .lwc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}.lwr{display:flex;align-items:center;gap:10px;min-height:60px;border-bottom:1px solid var(--line)}.lwr:last-child{border:0}.lwr label{flex:1;min-width:0;padding:8px 0;font-weight:700;overflow-wrap:anywhere}.lwr s{color:var(--mute);font-size:15px}
 .lam{width:108px;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:inherit;font:inherit;font-size:16px;font-weight:700;text-align:right;scroll-margin:140px 0 16px}.lwr.cut .lam{color:var(--brand2)}.lwr:focus-within s{display:none}.lwr:focus-within .pent{display:block;min-height:40px}
 .cel{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:var(--ink);display:flex;flex-direction:column;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
@@ -458,7 +458,7 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .tdr{display:flex;align-items:center;gap:10px}.tdr>i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--tc);font:inherit;font-size:13px;font-weight:700;line-height:1;font-style:normal}
 .todo p,.hero .todo p{flex:1;min-width:0;margin:0;color:var(--ink);font-size:15px;line-height:1.3;overflow-wrap:anywhere}.todo p b{display:block;font-weight:600}.todo p span{display:block;margin-top:1px;font-size:13.5px;color:var(--mute)}
 .todo button{position:relative;flex:none;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--tint);color:var(--tc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.todo button:active{opacity:.7}.todo .ar{flex:none;width:14px;height:14px;transition:transform .2s}.todo [aria-expanded=true] .ar{transform:rotate(180deg)}.todo [aria-expanded]{display:flex;align-items:center;gap:5px;background:none;padding:0 2px}.todo button::after{content:"";position:absolute;inset:-4px 0}
-.tdl{display:flex;align-items:center;gap:10px;min-height:46px;margin-left:32px;border-top:1px solid var(--line);font-size:15px}.tdr+.tdl{margin-top:9px}.todo:has(.tdl){padding-bottom:4px}@media(prefers-reduced-motion:no-preference){#td-l:not([hidden]){animation:welfd .2s ease-out}}.tdl span{flex:1;min-width:0;overflow-wrap:anywhere}.tdl em{font-style:normal;font-weight:600;color:var(--neg);white-space:nowrap}
+.tdl{display:flex;align-items:center;gap:10px;min-height:46px;margin-left:32px;border-top:1px solid var(--line);font-size:15px}#td-l{margin-top:9px}#td-l .tdl:last-child{margin-bottom:-6px}@media(prefers-reduced-motion:no-preference){#td-l:not([hidden]){animation:welfd .2s ease-out}}.tdl span{flex:1;min-width:0;overflow-wrap:anywhere}.tdl em{font-style:normal;font-weight:600;color:var(--neg);white-space:nowrap}
 @media(max-width:350px){.tdl{margin-left:0;font-size:14px}}
 [data-dot]{position:relative}[data-dot]::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--brand);opacity:.8}[data-dot="2"]::after{background:var(--rfill)}nav [data-dot]::after{top:8px;left:calc(50% + 12px)}.seg [data-dot]::after{top:7px;right:9px}
 .sch.had{color:var(--mute)}.sch.had>span{padding-right:13px}.cpk .add,.cpk #cp-s{scroll-margin:70px 0 96px}.cpk div.wchk{cursor:default}.cpk .wchk{min-height:56px}.cpk .wown{margin-top:16px}.cpk .err:empty{display:none}.cpk .acts .btn:first-child{flex:0 0 96px}
@@ -922,7 +922,7 @@ function vBudget(){
     const l=Math.round((pExp-tot.exp)*100)/100,big=money(Math.abs(l));
     const overCard=()=>{const o=gs.flatMap(g=>g.items).filter(isOver).map(it=>({it,a:(sp[it.id]||0)-(p[it.id]||0)})).sort((a,b)=>b.a-a.a),at=x=>`data-act="fix" data-item="${esc(x.it.id)}" aria-label="Cover ${esc(x.it.name)}"`;
       if(!o.length)return l<-0.004&&loose>0.004&&gs.length?todo(1,'Unlabeled purchases put you over',`${money(loose)} has no label yet.`,'Label them','data-act="qlabel"'):'';if(o.length===1)return todo(1,`${esc(o[0].it.name)} is ${money(o[0].a)} over`,'Move money here to cover it.','Cover it',at(o[0]));
-      return todo(1,`${o.length} categories over budget`,'Move money to cover them.',`<span>See ${S.tdo?'less':'more'}</span><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>`,`data-act="tdmore" aria-expanded="${!!S.tdo}" aria-controls="td-l"`,o.map((x,i)=>`${i===1?`<div id="td-l"${S.tdo?'':' hidden'}>`:''}<div class="tdl"><span>${esc(x.it.name)}</span><em>${money(x.a)} over</em><button type="button" ${at(x)}>Cover it</button></div>`).join('')+'</div>')};
+      return todo(1,`${o.length} categories over budget`,'Move money to cover them.',`<span>See ${S.tdo?'less':'more'}</span><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>`,`data-act="tdmore" aria-expanded="${!!S.tdo}" aria-controls="td-l"`,`<div id="td-l"${S.tdo?'':' hidden'}>`+o.map(x=>`<div class="tdl"><span>${esc(x.it.name)}</span><em>${money(x.a)} over</em><button type="button" ${at(x)}>Cover it</button></div>`).join('')+'</div>')};
     return hero(l<0?'Overspent':'Left to spend',big,l<0,pExp?tot.exp/pExp:tot.exp?1:0,`${money(tot.exp)} spent of ${money(pExp)}`,`<div class="adds">${addBtn('expense','Add expense')}</div>${overCard()}`)+(gs.length||loose>0.004?`
       <div class="stm${wide>11?'':' fit'}" style="--cw:${wide>11?wide*7.3:wide*9.2+6}px;--cf:${wide>11?14:16}px;--cn:${wide>11?15:17}px">${two?'':HD('')}${two?inTwo(gs,g=>row(all.find(x=>x.g===g)),t=>t==='Cover first'?HD(t):`<div class="plab">${t}</div>`):all.map(row).join('')}${loose>0.004?`<button type="button" class="str" data-tab="tx"><span>Unlabeled</span><span class="m">${money(loose)}</span><span class="m">–</span></button>`:''}</div>`:'')+emptyBudget()};
   const hasPlan=Object.keys(rawPlan(m)).length,prev=plan(addM(m,-1));
@@ -1544,8 +1544,8 @@ function jumpOver(){
   r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');r.querySelector('.nm')?.focus({preventScroll:true})}
 }
 // the over-budget amount runs down in the middle of the screen, with the app showing through
-function drop(a,b,done){
-  const c=document.createElement('div');c.className='cel';c.innerHTML=`<div class="celn" role="status"><b>${money(a)}</b><span>over budget</span></div>`;$('sheet').appendChild(c);
+function drop(a,b,done,left){
+  const c=document.createElement('div');c.className='cel';c.innerHTML=`<div class="celn${left?' up':''}" role="status"><b>${money(a)}</b><span>${left?'left to budget':'over budget'}</span></div>`;$('sheet').appendChild(c);
   if(b<=0.004)$('ov').style.visibility='hidden';
   const el=c.querySelector('b'),end=()=>{el.textContent=money(b);el.parentElement.classList.add('land');if(b<=0.004)el.parentElement.classList.add('zero');setTimeout(()=>{if(c.isConnected)done(c)},700)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
@@ -1574,38 +1574,40 @@ function needOf(g,i){
   if(k==='g-pers')return 0;
   return wall(g)>=0||['g-debt','g-ins','g-health'].includes(k)||g.id==='g-tax'||MUST.test(g.name)||MUST.test(i.name)?2:0;
 }
-function lowerSheet(){
-  const m=S.month,p0=plan(m),sp=spentBy(m),rows=expG().flatMap(g=>g.items.map(i=>({i,g,was:p0[i.id]||0,k:needOf(g,i)}))).filter(x=>x.was>0);
-  const over=()=>{const p=plan(m);return Math.round((sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0)))-incAvail(m,p,spentBy(m)))*100)/100};
+// up: the same screen the other way around, giving out the money that is left
+function lowerSheet(up=false){
+  const m=S.month,p0=plan(m),sp=spentBy(m),rows=expG().flatMap(g=>g.items.map(i=>({i,g,was:p0[i.id]||0,k:needOf(g,i)}))).filter(x=>up||x.was>0);
+  const over=()=>{const p=plan(m);return Math.round((sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0)))-incAvail(m,p,spentBy(m)))*(up?-100:100))/100};
   const start=over();if(start<=0||!rows.length)return;
   let shown=start,run=0;
-  const row=x=>`<div class="lwr" data-id="${esc(x.i.id)}"><label for="l-${esc(x.i.id)}">${esc(x.i.name)}<small></small></label><s hidden>${money(x.was)}</s><input class="lam" id="l-${esc(x.i.id)}" inputmode="none" autocomplete="off" value="${money(x.was)}" placeholder="$0.00"><button type="button" class="ent pent" data-act="pent" tabindex="-1">Enter</button></div>`;
-  openSheet('Lower my budget',`<div id="lw"><div class="lwt"><small>Still to cut</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${['Wants: start here','Savings and giving: next','Needs: lower these last'].map((t,k)=>{const l=rows.filter(x=>x.k===k).sort((a,b)=>b.was-a.was);return l.length?`<h4>${t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange)});
+  const row=x=>`<div class="lwr" data-id="${esc(x.i.id)}"><label for="l-${esc(x.i.id)}">${esc(x.i.name)}<small></small></label><s hidden>${money(x.was)}</s><input class="lam" id="l-${esc(x.i.id)}" inputmode="none" autocomplete="off" value="${x.was?money(x.was):''}" placeholder="$0.00"><button type="button" class="ent pent" data-act="pent" tabindex="-1">Enter</button></div>`;
+  openSheet(up?'Budget my money':'Lower my budget',`<div id="lw"${up?' class="up"':''}><div class="lwt"><small id="lw-l">${up?'Left to budget':'Still to cut'}</small><b id="lw-n">${money(start)}</b></div><p id="lw-p"></p>${(up?[['Needs: start here',2],['Savings and giving: next',1],['Wants: fill these last',0]]:[['Wants: start here',0],['Savings and giving: next',1],['Needs: lower these last',2]]).map(([t,k])=>{const l=rows.filter(x=>x.k===k);if(!up)l.sort((a,b)=>b.was-a.was);return l.length?`<h4>${t}</h4><div class="lwc">${l.map(row).join('')}</div>`:''}).join('')}</div>`,()=>{note();$('lw').addEventListener('change',onChange)});
   function note(){
     const o=over(),cut=Math.round((start-o)*100)/100,p=plan(m);
-    $('lw-p').textContent=cut>0?`You’ve cut ${money(cut)} of ${money(start)}`:`You planned ${money(start)} more than your income`;
+    if(up){$('lw-l').textContent=o<0?'Over your income':'Left to budget';$('lw-n').classList.toggle('neg',o<0);$('lw-p').textContent=o<0?'Lower an amount to fit your income.':'Fill in your categories until this is $0.'}
+    else $('lw-p').textContent=cut>0?`You’ve cut ${money(cut)} of ${money(start)}`:`You planned ${money(start)} more than your income`;
     rows.forEach(x=>{const r=document.querySelector(`.lwr[data-id="${CSS.escape(x.i.id)}"]`),v=p[x.i.id]||0,s=sp[x.i.id]||0;
-      r.classList.toggle('cut',v<x.was);r.querySelector('s').hidden=v===x.was;
+      r.classList.toggle('cut',up?v>x.was:v<x.was);r.querySelector('s').hidden=v===x.was||!x.was;
       const n=r.querySelector('small');n.textContent=s>0?`${money(s)} spent`:'';n.classList.toggle('neg',s>v+0.004)});
   }
   // only this month changes, also for amounts that repeat
   function onChange(e){
     const a=e.target;if(!a.matches('.lam'))return;const id=a.closest('.lwr').dataset.id,v=Math.round(Math.abs(num(a.value))*100)/100||0;
     a.value=v?money(v):'';if(v===(plan(m)[id]||0))return;
-    savePlan(m,{...plan(m),[id]:v});note();const o=over();if(o>0.004)return count(o);
+    savePlan(m,{...plan(m),[id]:v});note();const o=over();if(o>0.004||up&&o<-0.004)return count(o);
     // the last cut: the same screen as fixing a category that is over budget
-    run++;const from=shown;shown=0;$('lw-n').textContent=money(0);$('lw-n').classList.add('ok');setTimeout(()=>{if(isAmt(document.activeElement))document.activeElement.blur()},0);drop(from,0,done);
+    run++;const from=shown;shown=0;$('lw-n').textContent=money(0);$('lw-n').classList.add('ok');setTimeout(()=>{if(isAmt(document.activeElement))document.activeElement.blur()},0);drop(Math.abs(from),0,done,up);
   }
   function count(to){
     const el=$('lw-n'),from=shown,me=++run,t0=performance.now();shown=to;
-    const end=()=>{el.textContent=money(to)};
+    const end=()=>{el.textContent=money(Math.abs(to))};
     if(calm())return end();
-    const step=()=>{if(me!==run||!el.isConnected)return;const t=Math.min(1,(performance.now()-t0)/400),k=1-(1-t)**3;el.textContent=money(from+(to-from)*k);t<1?requestAnimationFrame(step):end()};step();
+    const step=()=>{if(me!==run||!el.isConnected)return;const t=Math.min(1,(performance.now()-t0)/400),k=1-(1-t)**3;el.textContent=money(Math.abs(from+(to-from)*k));t<1?requestAnimationFrame(step):end()};step();
   }
   function done(c){
     const p=plan(m),inc=incAvail(m,p,spentBy(m)),left=Math.max(0,-over());
     c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-labelledby','cel-h');
-    c.innerHTML=`<div class="celm"><h2 id="cel-h">You’re back on budget${prefs().name?', '+esc(prefs().name):''}.</h2><div class="celr"><span>Planned</span><span>${money(inc-left)} of ${money(inc)}</span></div><div class="celb" aria-hidden="true"><i style="--w:${inc?Math.min(1,(inc-left)/inc):0}"></i></div>${left>=0.01?`<p>${money(left)} left to budget.</p>`:''}</div><button class="btn" id="cel-ok">Done</button>`;
+    c.innerHTML=`<div class="celm"><h2 id="cel-h">${up?'All your money is budgeted':'You’re back on budget'}${prefs().name?', '+esc(prefs().name):''}.</h2><div class="celr"><span>Planned</span><span>${money(inc-left)} of ${money(inc)}</span></div><div class="celb" aria-hidden="true"><i style="--w:${inc?Math.min(1,(inc-left)/inc):0}"></i></div>${left>=0.01?`<p>${money(left)} left to budget.</p>`:''}</div><button class="btn" id="cel-ok">Done</button>`;
     $('cel-ok').addEventListener('click',()=>{closeSheet();scrollTo(0,0);rollUp()});$('cel-ok').focus({preventScroll:true});
   }
 }
@@ -2089,7 +2091,7 @@ document.addEventListener('click',e=>{
   else if(a==='menu')menuSheet();
   else if(a==='qlabel')labelSheet();
   else if(a==='pick'||a==='budgetnow'&&!expG().length)pickSheet();
-  else if(a==='budgetnow'){const r=document.querySelector('.accs');if(r)scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight-($('bn').firstElementChild?.offsetHeight||0)-14),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(a==='budgetnow')lowerSheet(true);
   else if(a==='lower')lowerSheet();
   else if(a==='jumpover')jumpOver();
   else if(a==='tdmore'){S.tdo=!S.tdo;$('td-l').hidden=!S.tdo;b.setAttribute('aria-expanded',S.tdo);b.querySelector('span').textContent=S.tdo?'See less':'See more';lateLine()}
