@@ -246,12 +246,11 @@ nav button[aria-current=page]{color:var(--brand2)}
 .fxt{font-size:18px}
 .fxover b{display:inline-block;font-variant-numeric:proportional-nums}
 @media(prefers-reduced-motion:no-preference){.fxover.land b{animation:fxland .3s ease-out}@keyframes fxland{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}}
-.fxr.open{grid-template-columns:1fr;background:var(--soft);border-radius:12px;padding:12px;margin:6px 0;border-bottom:0}
+.fxr.open{padding:14px 0 6px}.fxmv .err:empty{display:none}
 .fxmv{display:grid;gap:8px}.fxmv small{color:var(--mute);font-size:14px;margin-top:-6px}
 .fxin{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--brand);border-radius:12px;padding:4px 4px 4px 12px}
 .fxin span{font-weight:700;font-size:20px;color:var(--mute)}
 .fxin input{flex:1;border:0;background:none;font-size:22px;font-weight:700;min-height:44px;padding:0;outline:none;font-variant-numeric:proportional-nums}
-.fxq{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .notew input:not(:placeholder-shown)+.opt{display:none}
 .opt{flex:none;display:inline-block;font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}
 .f.bad label{color:var(--neg)}.f.bad select{box-shadow:inset 0 0 0 2px var(--neg);border-radius:8px}.f.bad input{box-shadow:inset 0 0 0 2px var(--neg);border-radius:8px}
@@ -421,12 +420,10 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .lgh{display:flex;justify-content:space-between;align-items:center;margin:16px 6px 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.lgh h2{margin:0;font-size:13px;display:flex;align-items:center;gap:6px}.lgh h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gc)}.lgh>span{font-weight:700;color:var(--ink)}
 .led{padding-top:4px;padding-bottom:4px}.lrow{display:flex;align-items:center;gap:8px;padding:8px 0}.lrow .nm{flex:none}
 .ldots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(4px)}
-.fxs{margin:0 0 8px;color:var(--mute)}
-.fxover{font-size:20px;color:var(--neg);font-weight:600}.fxover b{font-size:30px;font-weight:800}
+.fxover small{display:block;font-size:14px;color:var(--mute)}.fxover b{font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--neg)}#fx h4{margin:22px 4px 8px;font-weight:400;font-size:15px;color:var(--mute)}.fxc{display:block;margin:14px 4px 0;padding:0;min-height:44px}
 .fxok{display:grid;gap:4px;border:2px solid var(--brand);border-radius:12px;padding:14px;margin-top:6px}.fxok b{font-size:22px;color:var(--brand2)}
 .sh h4{margin:18px 0 6px}
-.fxr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.fxr small{display:block;color:var(--mute);font-size:14px}
+.fxr{border-bottom:1px solid var(--line)}.fxr:last-child{border:0}.fxr>button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.fxr>button:active{opacity:.6}.fxr span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}.fxr em{font-style:normal;color:var(--mute);white-space:nowrap}.fxr svg{flex:none;width:16px;height:16px;color:var(--mute)}.fxr .fxin span{flex:none}
 .fxb{min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
 .obfix{cursor:pointer;font-family:inherit;background:var(--card)}
 .obfix:hover{background:var(--rfill);color:#fff}
@@ -1623,48 +1620,51 @@ function lowerSheet(up=false){
 }
 function fixSheet(id){
   const it0=itemMap()[id];if(!it0)return;
-  const m=S.month,undo=[];
-  openSheet('Fix '+it0.name,'<div id="fx"></div>',()=>{draw();/* on this screen's own box, so it goes away with it */$('fx').addEventListener('click',onClick);$('fx').addEventListener('submit',onMove)});
+  const m=S.month,undo=[];let see=false;
+  openSheet('Cover '+it0.name,'<div id="fx"></div>',()=>{draw();/* on this screen's own box, so it goes away with it */$('fx').addEventListener('click',onClick);$('fx').addEventListener('submit',onMove)});
   function draw(anim){
     const it=itemMap()[id];if(!it||!$('fx'))return;setTimeout(mathSync,0);// an amount box may be about to go: put the number pad away with it
     const p=plan(m),sp=spentBy(m),pl=p[id]||0,s=sp[id]||0,over=Math.round((s-pl)*100)/100;
     const pInc=incAvail(m,p,sp),pExp=sum(expG().flatMap(g=>g.items.map(i=>p[i.id]||0))),free=Math.round((pInc-pExp)*100)/100;
     const im=itemMap(),list=txs().filter(t=>t.itemId===id&&monthOf(t.date)===m).sort(byDate);
-    let src=expG().flatMap(g=>g.items.map(i=>({i,g,room:Math.round(((p[i.id]||0)-(sp[i.id]||0))*100)/100}))).filter(x=>x.i.id!==id&&x.room>=0.01).sort((a,b)=>b.room-a.room);
+    let src=expG().flatMap(g=>g.items.map(i=>({i,g,room:Math.round(((p[i.id]||0)-(sp[i.id]||0))*100)/100}))).filter(x=>x.i.id!==id&&x.room>=0.01).reverse();
+    // least important on top: the bottom of your own order, or wants, then savings, then needs
+    if(!ownOrder())src.sort((a,b)=>needOf(a.g,a.i)-needOf(b.g,b.i));
     // a category that is overspent itself has nothing to give, except to its own subcategories
     {const ok=src.filter(x=>x.g===im[id]?.g||x.g.items.some(i=>i.id===id)||sum(x.g.items.map(i=>(p[i.id]||0)-(sp[i.id]||0)))>=-0.004);if(ok.length)src=ok}
     const undoBtn=undo.length?`<button class="link" data-fx="undo">Undo last change</button>`:'';
-    let h=`<p class="fxs">${mName(m)} · ${money(s)} spent of ${money(pl)} planned</p>`;
+    let h='';
     if(over<=0.004){
       if(anim&&anim.from>0.004)drop(anim.from,0,()=>celebrate(it,m));
       $('fx').innerHTML=h+`<div class="fxok"><b>Back on budget</b><span>${over<-0.004?`${esc(it.name)} has ${money(-over)} left this month.`:`${esc(it.name)} is exactly on budget this month.`}</span></div><div class="acts"><button class="btn g" data-fx="done">Done</button></div>${undoBtn}`;return}
-    h+=`<div class="fxover"><b>${money(over)}</b> over budget</div>${undoBtn}`;
-    if(free>=0.01){const a=Math.min(over,free);h+='<h4>Quick fix</h4>'+fxRow('Use money not yet budgeted',`${money(free)} of your income hasn't been given a job yet`,`Add ${money(a)}`,`free:${a}`)}
-    h+=`<h4>Move money from another label</h4>`+(src.length?src.map(x=>{const a=Math.min(over,x.room);return fxRow(esc(x.i.name),`${isFlat(x.g)?'':esc(x.g.name)+' · '}${money(x.room)} left`,'Move',`ask:${x.i.id}`)}).join(''):'<p class="note">No other label has money left this month.</p>');
-    h+=`<h4>Check the purchases</h4><p class="note">Something here under the wrong label? Tap it to change the label or amount.</p>${list.map(t=>txRow(t,im)).join('')}`;
+    h+=`<div class="fxover"><small>Over budget</small><b>${money(over)}</b></div>${undoBtn}`;
+    const rows=(free>=0.01?fxRow('Money not budgeted yet',money(free),`free:${Math.min(over,free)}`):'')+src.map(x=>fxRow(esc(x.i.name),`${money(x.room)} left`,`ask:${x.i.id}`)).join('');
+    h+=rows?`<h4>Take it from</h4><div class="lwc">${rows}</div>`:'<p class="note">Nothing else has money left this month.</p>';
+    if(list.length)h+=`<button type="button" class="link fxc" data-fx="see" aria-expanded="${see}">${see?'Hide':'See'} ${esc(it.name)} purchases</button>${see?list.map(t=>txRow(t,im)).join(''):''}`;
     $('fx').innerHTML=h;
     if(anim&&anim.from>over+0.004)drop(anim.from,over,c=>c.remove());
   }
-  function fxRow(t,sub,btn,act){return `<div class="fxr"><span><b>${t}</b><small>${sub}</small></span><button class="btn g fxb" data-fx="${esc(act)}">${btn}</button></div>`}
+  function fxRow(t,sub,act){return `<div class="fxr"><button type="button" data-fx="${esc(act)}"><span>${t}</span><em>${sub}</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>`}
   function change(fn,anim){const cur={...plan(m)};undo.push(cur);const a={...cur};fn(a);for(const k in a)a[k]=Math.round(a[k]*100)/100;savePlan(m,a);draw(anim)}
   function onClick(e){
     const b=e.target.closest('[data-fx]');if(!b)return;const [k,x,y]=b.dataset.fx.split(':');
     if(k==='done')return closeSheet();
+    if(k==='see'){see=!see;return draw()}
     if(k==='undo'){const prev=undo.pop();if(prev){savePlan(m,prev);draw()}return}
     if(k==='free'){const from=Math.round(((spentBy(m)[id]||0)-(plan(m)[id]||0))*100)/100;change(a=>a[id]=(a[id]||0)+(+x),{from})}
     if(k==='cancel'){$('ov')?.classList.remove('top','moving');return draw()}
     if(k==='ask'){const row=b.closest('.fxr'),p=plan(m),sp=spentBy(m),room=Math.round(((p[x]||0)-(sp[x]||0))*100)/100,over=Math.round(((sp[id]||0)-(p[id]||0))*100)/100,sug=Math.max(0,Math.min(room,over));
       if(document.querySelector('#fx .fxmv'))draw();
       const r2=[...document.querySelectorAll('#fx [data-fx]')].find(e=>e.dataset.fx===b.dataset.fx)?.closest('.fxr')||row;
-      const name=itemMap()[x]?.name||'',to=itemMap()[id]?.name||'';
-      r2.innerHTML=`<form class="fxmv" data-src="${esc(x)}" data-room="${room}"><b>Move from ${esc(name)}</b><small>Up to ${money(room)} available · ${esc(to)} needs ${money(over)}</small>
+      const name=itemMap()[x]?.name||'';
+      r2.innerHTML=`<form class="fxmv" data-src="${esc(x)}" data-room="${room}"><b>${esc(name)}</b><small>${money(room)} left</small>
         <div class="fxin"><span>$</span><input id="fx-amt" inputmode="none" enterkeyhint="done" autocomplete="off" aria-label="Amount to move from ${esc(name)}" value="${sug.toFixed(2)}"><button class="btn g fxb">Move</button></div>
-        <div class="fxq">${(room>=over-0.004?[[over,'covers it'],...(room>over+0.004?[[room,'all of it']]:[])]:[[room,'all it has']]).filter(([v])=>v>0).map(([v,t])=>`<button type="button" class="chip" data-fill="${v.toFixed(2)}">${money(v)} (${t})</button>`).join('')}<button type="button" class="link" data-fx="cancel">Cancel</button></div><div class="err" id="fx-err"></div></form>`;
+        <button type="button" class="link" data-fx="cancel">Cancel</button><div class="err" id="fx-err"></div></form>`;
       r2.classList.add('open');$('ov').classList.add('top','moving');
       const sh=$('sheet').querySelector('.sh'),inp=$('fx-amt');inp.focus({preventScroll:true});
       const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
       requestAnimationFrame(()=>sh.scrollTo({top:r2.offsetTop-sh.querySelector('.top').offsetHeight-8,behavior:still?'auto':'smooth'}));
-      r2.querySelectorAll('[data-fill]').forEach(c=>c.addEventListener('click',()=>{inp.value=c.dataset.fill;inp.focus({preventScroll:true})}));return}
+      return}
   }
   function onMove(e){const f=e.target.closest('.fxmv');if(!f)return;e.preventDefault();
     const v=Math.round(Math.abs(num($('fx-amt').value))*100)/100,room=+f.dataset.room,src=f.dataset.src;
