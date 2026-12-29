@@ -477,7 +477,7 @@ nav button{padding:0}@media(max-width:350px){nav button{font-size:12px}}
 .qlt .qli{display:block;width:100%;height:48px;box-sizing:border-box;border:1.5px solid var(--brand);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:0}#ql-o .qli{margin-top:6px}
 .qlg h3{margin:16px 0 8px;font-size:14px;font-weight:500;color:var(--mute)}.qlg div{display:flex;flex-wrap:wrap;gap:8px}.qlg>div:first-child,.qlg div+div{margin-top:16px}.qlg button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;overflow-wrap:anywhere}.qlg button:active{background:var(--brand);border-color:var(--brand);color:#fff}
 .qlf{display:flex;justify-content:space-between;margin-top:18px}.qlf{min-height:48px;align-items:center}.qlf .link{min-height:48px;padding:0 4px}
-.qlg button.qla{border-style:dashed;border-color:var(--brand2);background:none;color:var(--brand2)}.qlg button.qla:active{background:var(--brand);color:#fff}.qln3{display:flex;flex-wrap:wrap;flex:1 0 100%}.qln3 .btn.g{background:var(--fill);color:#fff;border-color:var(--fill)}.qln3 .err{flex:1 0 100%;margin:0;min-height:0}.qln3 .err:empty{display:none}
+.qlg button.qla{border:0;background:none;color:var(--brand2);font-size:16px;font-weight:700;padding:0 8px}.qlg button.qla:active{background:none;color:var(--brand2);opacity:.6}.qln3{display:contents}.qln3 input{width:170px;min-height:44px;box-sizing:border-box;padding:0 13px;border:1.5px solid var(--brand);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;outline:0}.qln3 .err{flex:1 0 100%;margin:0;min-height:0}.qln3 .err:empty{display:none}
 .qln2{gap:8px}.qln2 input{min-width:0;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}.qln2 input{flex:1 1 0}.qln2 input:focus{outline:0;border-color:var(--brand)}.qln2 .btn{flex:none;width:82px;min-height:48px;padding:0}
 </style>
 </head>
@@ -1484,16 +1484,17 @@ function labelSheet(){
       $('ql').querySelectorAll('[data-ql]').forEach(b=>b.addEventListener('click',()=>use(b.dataset.ql)));
       // a new subcategory, typed right where it goes. It is made and put on this purchase in one step
       $('ql').querySelectorAll('[data-qa]').forEach(b=>b.addEventListener('click',()=>{
-        $('ql').querySelector('.qln3 .btn.ghost')?.click();// only one open at a time
-        const gid=b.dataset.qa,g=groups().find(x=>x.id===gid),f=document.createElement('form');f.className='qln2 qln3';f.noValidate=true;
-        f.innerHTML=`<input maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="New in ${esc(g.name)}" aria-label="New subcategory in ${esc(g.name)}"><button type="button" class="btn ghost">Cancel</button><p class="err" role="alert"></p>`;
-        b.hidden=true;b.after(f);const i=f.firstElementChild,go=i.nextElementSibling,er=f.lastElementChild;i.focus();f.scrollIntoView({block:'nearest'});
+        const open=$('ql').querySelector('.qln3');if(open){open.previousElementSibling.hidden=false;open.remove()}// one at a time
+        const gid=b.dataset.qa,g=groups().find(x=>x.id===gid),f=document.createElement('form');f.className='qln3';f.noValidate=true;
+        f.innerHTML=`<input maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Name" aria-label="New subcategory in ${esc(g.name)}"><p class="err" role="alert"></p>`;
+        b.hidden=true;b.after(f);const i=f.firstElementChild,er=f.lastElementChild;i.focus();i.scrollIntoView({block:'nearest'});
         const save=()=>{const nm=i.value.trim();if(!nm){f.remove();b.hidden=false;return}
           if(lowr(nm)===lowr(g.name)){er.textContent=`${nm} is the main category. Try another name.`;return}
           const old=g.items.find(x=>lowr(x.name)===lowr(nm));if(old)return use(old.id);// already there: just use it
           const im=itemMap(),idea=mainOf(g)?.[3]?.find(x=>lowr(x[1])===lowr(nm)&&!im[x[0]]),id=idea?idea[0]:uid('e');use(id,addTo(groups(),gid,[{id,name:nm}]))};
-        i.addEventListener('input',()=>{const v=!!i.value.trim();go.textContent=v?'Add':'Cancel';go.className='btn '+(v?'g':'ghost');er.textContent=''});
-        go.addEventListener('click',()=>{save()});f.addEventListener('submit',e=>{e.preventDefault();i.value.trim()&&save()});
+        i.addEventListener('input',()=>{er.textContent=''});f.addEventListener('submit',e=>{e.preventDefault();save()});
+        // tapping away works too, unless that tap picked another label, skipped or closed the box
+        i.addEventListener('blur',()=>setTimeout(()=>i.isConnected&&!document.activeElement.matches('input')&&!er.textContent&&save(),250));
       }));
       $('ql-s').addEventListener('click',()=>{skip.add(t.id);last=null;draw()});
       $('ql-u')?.addEventListener('click',()=>{const l=last;last=null;undo(l);draw()});
