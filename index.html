@@ -477,6 +477,7 @@ nav button{padding:0}@media(max-width:350px){nav button{font-size:12px}}
 .qlt .qli{display:block;width:100%;height:48px;box-sizing:border-box;border:1.5px solid var(--brand);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:0}#ql-o .qli{margin-top:6px}
 .qlg h3{margin:16px 0 8px;font-size:14px;font-weight:500;color:var(--mute)}.qlg div{display:flex;flex-wrap:wrap;gap:8px}.qlg>div:first-child,.qlg div+div{margin-top:16px}.qlg button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;overflow-wrap:anywhere}.qlg button:active{background:var(--brand);border-color:var(--brand);color:#fff}
 .qlf{display:flex;justify-content:space-between;margin-top:18px}.qlf{min-height:48px;align-items:center}.qlf .link{min-height:48px;padding:0 4px}
+.qlg button.qla{border-style:dashed;border-color:var(--brand2);background:none;color:var(--brand2)}.qlg button.qla:active{background:var(--brand);color:#fff}.qln3{display:flex;flex-wrap:wrap;flex:1 0 100%}.qln3 .btn.g{background:var(--fill);color:#fff;border-color:var(--fill)}.qln3 .err{flex:1 0 100%;margin:0;min-height:0}.qln3 .err:empty{display:none}
 .qln2{gap:8px}.qln2 input{min-width:0;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}.qln2 input{flex:1 1 0}.qln2 input:focus{outline:0;border-color:var(--brand)}.qln2 .btn{flex:none;width:82px;min-height:48px;padding:0}
 </style>
 </head>
@@ -1466,7 +1467,7 @@ function labelSheet(){
       const day=x=>`${MN[+x.slice(5,7)-1].slice(0,3)} ${+x.slice(8)}${x.slice(0,4)===todayKey().slice(0,4)?'':', '+x.slice(0,4)}`,when=`${d.toLocaleDateString('en-US',{weekday:'long'})}, ${day(t.date)}`;
       const btn=i=>`<button type="button" data-ql="${esc(i.id)}">${esc(i.name)}</button>`;
       $('ql').innerHTML=`<p class="qln">${left.length} left</p><div class="qlt"><div id="ql-t"></div><span>${money(t.amount)}</span><span>${when}</span><div id="ql-o"></div></div>
-        <div class="qlg">${gs.map(g=>isFlat(g)||inc?`<div>${g.items.map(btn).join('')}</div>`:`<h3>${esc(g.name)}</h3><div>${g.items.map(btn).join('')}</div>`).join('')}</div>
+        <div class="qlg">${gs.map(g=>isFlat(g)||inc?`<div>${g.items.map(btn).join('')}</div>`:`<h3>${esc(g.name)}</h3><div>${g.items.map(btn).join('')}<button type="button" class="qla" data-qa="${esc(g.id)}" aria-label="Add a subcategory to ${esc(g.name)}">+ Add</button></div>`).join('')}</div>
         <div class="qlf"><button type="button" class="link" id="ql-e">${inc?'New source':'New category'}</button>${last?'<button type="button" class="link" id="ql-u">Undo</button>':''}<button type="button" class="link" id="ql-s">Skip</button></div>`;
       // tap the title or the note to change it. It is saved even if you skip
       const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/></svg>';
@@ -1481,6 +1482,19 @@ function labelSheet(){
       field($('ql-o'),'note',200,'Note',v=>`<button type="button" class="link qlo" aria-label="${v?'Edit note: '+esc(v):'Add a note'}">${v?esc(v):'Add a note'}</button>`);
       const use=(id,made,was=new Map(docs))=>{repBusy=true;try{if(made)saveGroups(made);put(t.id,{...docs.get(t.id),itemId:id})}finally{repBusy=false}last=since(was);render();draw()};
       $('ql').querySelectorAll('[data-ql]').forEach(b=>b.addEventListener('click',()=>use(b.dataset.ql)));
+      // a new subcategory, typed right where it goes. It is made and put on this purchase in one step
+      $('ql').querySelectorAll('[data-qa]').forEach(b=>b.addEventListener('click',()=>{
+        $('ql').querySelector('.qln3 .btn.ghost')?.click();// only one open at a time
+        const gid=b.dataset.qa,g=groups().find(x=>x.id===gid),f=document.createElement('form');f.className='qln2 qln3';f.noValidate=true;
+        f.innerHTML=`<input maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="New in ${esc(g.name)}" aria-label="New subcategory in ${esc(g.name)}"><button type="button" class="btn ghost">Cancel</button><p class="err" role="alert"></p>`;
+        b.hidden=true;b.after(f);const i=f.firstElementChild,go=i.nextElementSibling,er=f.lastElementChild;i.focus();f.scrollIntoView({block:'nearest'});
+        const save=()=>{const nm=i.value.trim();if(!nm){f.remove();b.hidden=false;return}
+          if(lowr(nm)===lowr(g.name)){er.textContent=`${nm} is the main category. Try another name.`;return}
+          const old=g.items.find(x=>lowr(x.name)===lowr(nm));if(old)return use(old.id);// already there: just use it
+          const im=itemMap(),idea=mainOf(g)?.[3]?.find(x=>lowr(x[1])===lowr(nm)&&!im[x[0]]),id=idea?idea[0]:uid('e');use(id,addTo(groups(),gid,[{id,name:nm}]))};
+        i.addEventListener('input',()=>{const v=!!i.value.trim();go.textContent=v?'Add':'Cancel';go.className='btn '+(v?'g':'ghost');er.textContent=''});
+        go.addEventListener('click',()=>{save()});f.addEventListener('submit',e=>{e.preventDefault();i.value.trim()&&save()});
+      }));
       $('ql-s').addEventListener('click',()=>{skip.add(t.id);last=null;draw()});
       $('ql-u')?.addEventListener('click',()=>{const l=last;last=null;undo(l);draw()});
       // expenses: the welcome's checklist, right in this box. One new label goes straight on the purchase; with more, tap the one you want
