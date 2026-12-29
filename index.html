@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f2e8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-RQYTSs8LsIdWsCf8zued8TC2xQRZiwg15BZ8cHw+qts=' 'sha256-X6UpGXD1kyaHVcZZLs+IziDpBjGB8/7m5ani0ha40rs=' 'sha256-kngtAQEdSHCEQEXze2PVVNCE2pn06/4P6cbpulOVqVY=';style-src 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;connect-src https://llyjdfyltqpbexhohsse.supabase.co;manifest-src 'self';base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f2e8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-RQYTSs8LsIdWsCf8zued8TC2xQRZiwg15BZ8cHw+qts=' 'sha256-X6UpGXD1kyaHVcZZLs+IziDpBjGB8/7m5ani0ha40rs=' 'sha256-SW0b7bYpbWw2OSy03KbN22IJDqAT9N4Hzb/4cSh9WKo=';style-src 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;connect-src https://llyjdfyltqpbexhohsse.supabase.co;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>Budget Buddy</title><script>if(self!==top)document.documentElement.style.display='none'</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -98,6 +98,8 @@ nav button[aria-current=page]{color:var(--brand2)}
 .imore{margin:22px 0 0}.wh{font-size:15px;font-weight:600;color:var(--mute);margin:20px 0 0}.mnu .wh{margin-top:0}
 .qf{display:flex;gap:8px}.qf input{flex:1;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.qf .btn{flex:none;width:auto;padding:0 18px}.qa{font-size:21px;font-weight:700;line-height:1.35;margin:20px 0 10px}.qx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:18px 0 8px}.qx .chip{text-align:left}
 .wkr{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--line);font-weight:600}.wkr span{flex:1;min-width:0}.wkr small{display:block;color:var(--mute);font-size:14px;font-weight:400;overflow-wrap:anywhere}.wkr>i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line)}.wkr>i svg{width:15px;height:15px;visibility:hidden}.wkr.ok>i{background:var(--brand2);border-color:var(--brand2);color:var(--bg)}.wkr.ok>i svg{visibility:visible}.wkr .chip{color:var(--brand2);border-color:var(--brand2)}.wkd{margin-top:18px}.yb i{min-height:1px}
+.bt b.shw{font-size:20px;overflow-wrap:anywhere}.shc{text-align:center;border:1.5px solid var(--brand);border-radius:14px;padding:18px 10px;margin:6px 0 14px}.shc b{display:block;font-size:30px;font-weight:800;letter-spacing:.06em}.shc span{color:var(--mute);font-size:14px}.shl{margin:0 0 8px;padding-left:20px;line-height:1.5}.shl li{margin:6px 0;overflow-wrap:anywhere}
+.okm{color:var(--brand2)}.link.rd{opacity:.75}
 .tx{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:start}
 .tx:last-child{border-bottom:0}
 .dt{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.05;color:var(--mute);font-weight:600}
@@ -573,7 +575,9 @@ let repBusy=false;// while repeating transactions are being added, draw the scre
 let loaded=false,saveErr='';
 // ses: who is logged in. trial: a new budget being set up on this device, before it has an account
 let ses=null,trial=false,wantIn=false,edits=0,lastLoad=0,bootFail=false;
-const histKey=()=>ses?.stay?'budget-hist-'+ses.user.id:'';
+// s.of: the person whose budget this login uses, when it is shared with them. share: {role: 'owner' | 'guest', email}
+let share=null;const bkey=s=>s.user.id+(s.of?'-'+s.of:'');
+const histKey=()=>ses?.stay?'budget-hist-'+bkey(ses):'';
 const pend=new Map();// changes not on the server yet
 const known=new Map();// what the server had when we last looked, to tell our changes from someone else's
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)||!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>k in b&&same(a[k],b[k]));
@@ -614,11 +618,22 @@ async function pass(s){
   }catch(e){if(e.status>=400&&e.status<500&&e.status!==429){e.gone=true;if(s===ses)signedOut()}throw e}finally{delete s.renew}})();
   return s.renew;
 }
-const rest=async(s,q,o={})=>{const go=async()=>call('/rest/v1/docs'+q,{...o,token:await pass(s)});try{return await go()}catch(e){if(e.status!==401)throw e;s.until=0;return go()}};
+const rest=async(s,q,o={})=>{const go=async()=>call('/rest/v1/docs'+q,{...o,head:{...o.head,...(s.of?{'x-budget':s.of}:{})},token:await pass(s)});try{return await go()}catch(e){if(e.status!==401)throw e;s.until=0;return go()}};
 async function fetchAll(s){
   const m=new Map();let last='';
   for(;;){const a=await rest(s,`?select=id,data&order=id.asc&limit=500${last?'&id=gt.'+encodeURIComponent(last):''}`);a.forEach(d=>m.set(d.id,d.data));if(a.length<500)return m;last=a[a.length-1].id}
 }
+// what they see: their own budget, or the one shared with them. The server is asked which, every time the app opens
+async function loadAll(s){
+  const no=e=>{if(e.status===403&&s.of)return null;throw e};
+  let [i,m]=await Promise.all([askSrv(s,'share_info').catch(e=>{if(!e.status||e.gone||e.status===401)throw e;return null}),fetchAll(s).catch(no)]);
+  if(!m&&!i)i={};const of=i?i.role==='guest'?i.owner:undefined:s.of;if(i)share=i.role?i:null;
+  if(of!==s.of){dropCopy();if(s.of){ls.set('budget-hist-'+bkey(s),null);ls.set('budget-unsent-'+bkey(s),null)}s.of=of;m=await fetchAll(s)}return m}
+/* a copy on this phone, so the budget opens with no signal. Only for someone who stays logged in; it goes away when they log out */
+const COPY='budget-copy',copyAt=s=>'./copy-'+bkey(s);let copyT=0,oldCopy=false;
+function saveCopy(){clearTimeout(copyT);copyT=setTimeout(async()=>{const s=ses;if(!s?.stay||!self.caches||oldCopy)return;try{const c=await caches.open(COPY);if(s===ses)await c.put(copyAt(s),new Response(JSON.stringify({share,known:[...known]})))}catch(e){}},1200)}
+async function readCopy(s){try{const r=await (await caches.open(COPY)).match(copyAt(s));if(!r)return null;const d=await r.json();return Array.isArray(d.known)?{share:d.share,m:new Map(d.known)}:null}catch(e){return null}}
+const dropCopy=()=>{clearTimeout(copyT);try{caches.delete(COPY).catch(()=>{})}catch(e){}};
 // a damaged row must not stop a screen from opening: what can't be right is left out here, and stays on the server as it was
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),isS=x=>typeof x==='string',isN=x=>Number.isFinite(x),isD=x=>isS(x)&&/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(x),isM=x=>isS(x)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(x),only=(o,f)=>isO(o)?Object.fromEntries(Object.entries(o).filter(x=>f(x[1]))):{};
 function sound(d){
@@ -635,9 +650,9 @@ function sound(d){
   if(k==='groups'){const it=i=>isO(i)&&isS(i.id)&&isS(i.name),ok=g=>it(g)&&Array.isArray(g.items);if(!Array.isArray(d.groups))return null;return d.groups.every(g=>ok(g)&&g.items.every(it))?d:{...d,groups:d.groups.filter(ok).map(g=>({...g,items:g.items.filter(it)}))}}
   return d;
 }
-function show(m){known.clear();m.forEach((d,k)=>known.set(k,d));docs.clear();m.forEach((d,k)=>{const x=sound(d);if(x)docs.set(k,x)});pend.forEach((d,k)=>d===null?docs.delete(k):docs.set(k,d));loaded=synced=true;lastLoad=Date.now()}
+function show(m){known.clear();m.forEach((d,k)=>known.set(k,d));docs.clear();m.forEach((d,k)=>{const x=sound(d);if(x)docs.set(k,x)});pend.forEach((d,k)=>d===null?docs.delete(k):docs.set(k,d));loaded=synced=true;lastLoad=Date.now();if(!oldCopy)saveCopy()}
 // changes wait on this device until the server has them, so closing the app or losing signal can't drop one
-const stash=()=>{if(ses)ls.set('budget-unsent-'+ses.user.id,pend.size?[...pend]:null)};
+const stash=()=>{if(ses)ls.set('budget-unsent-'+bkey(ses),pend.size?[...pend]:null)};
 const saveDraft=mail=>ls.set('budget-draft',{mail:mail||ls.get('budget-draft')?.mail||'',docs:[...docs]});
 function put(id,data){
   logPut(id,data);
@@ -655,7 +670,7 @@ async function flush(){
   try{
     const look=batch.filter(x=>x[1]!==null&&shared(x[0])).map(x=>x[0]),sent=new Map(batch),list=a=>'?id=in.'+encodeURIComponent('('+a.map(x=>'"'+x.replace(/["\\]/g,'\\$&')+'"').join(',')+')');
     for(let i=0;i<look.length;i+=60)(await rest(s,list(look.slice(i,i+60))+'&select=id,data')).forEach(({id,data})=>sent.set(id,blend(known.get(id),sent.get(id),data)));
-    const up=[...sent].filter(x=>x[1]!==null).map(([id,data])=>({user_id:s.user.id,id,data:tidy(data),updated_at:new Date().toISOString()})),del=batch.filter(x=>x[1]===null).map(x=>x[0]),no=new Set();
+    const up=[...sent].filter(x=>x[1]!==null).map(([id,data])=>({user_id:s.of||s.user.id,id,data:tidy(data),updated_at:new Date().toISOString()})),del=batch.filter(x=>x[1]===null).map(x=>x[0]),no=new Set();
     const post=body=>rest(s,'?on_conflict=user_id,id',{method:'POST',body,head:{Prefer:'resolution=merge-duplicates,return=minimal'}}),refused=e=>[400,409,413,422].includes(e.status);
     // one piece the server refuses must not hold up the rest
     for(let i=0;i<up.length;i+=200){const part=up.slice(i,i+200);try{await post(part)}catch(e){if(!refused(e))throw e;for(const r of part)try{await post([r])}catch(x){if(!refused(x))throw x;no.add(r.id)}}}
@@ -664,8 +679,9 @@ async function flush(){
       batch.forEach(([k,d])=>{if(no.has(k))return;const v=sent.get(k),now=pend.get(k);v===null?known.delete(k):known.set(k,v);
         if(now===d)pend.delete(k);else if(now&&d&&!same(d,v))pend.set(k,blend(d,now,v));
         if(d&&!same(d,v)){docs.set(k,pend.get(k)||v);drew=true}});
-      edits++;stash();if(no.size)throw Object.assign(new Error(),{status:400});saveErr='';if(drew)render()}
-  }catch(e){wait=e.status>=400&&e.status<500&&e.status!==429?30000:5000;if(s===ses)saveErr=e.status?'Could not save a change. Trying again.':'You’re offline. Your changes will save when you’re back.'}
+      edits++;stash();saveCopy();if(no.size)throw Object.assign(new Error(),{status:400});saveErr='';if(drew)render()}
+  }catch(e){if(e.status===403&&s.of&&s===ses){pend.clear();stash();lastLoad=0;setTimeout(refresh,0)}// no longer shared with them
+    wait=e.status>=400&&e.status<500&&e.status!==429?30000:5000;if(s===ses)saveErr=e.status?'Could not save a change. Trying again.':'You’re offline. Your changes will save when you’re back.'}
   sending=false;if(ses&&pend.size)later(wait);if(saveErr!==was)render();
 }
 // opened again after a while: pick up changes made on another phone
@@ -673,26 +689,27 @@ async function refresh(){
   if(!ses){return}
   if(!loaded){if(bootFail)boot();return}
   if(pend.size){later(0);return}
-  if(Date.now()-lastLoad<20000||$('sheet').innerHTML||W||G)return;
-  const s=ses,n=edits;try{const m=await fetchAll(s);if(s===ses&&n===edits&&!pend.size&&!$('sheet').innerHTML&&!W&&!G){show(m);render()}}catch(e){}
+  if(Date.now()-lastLoad<(share?.role?8000:20000)||$('sheet').innerHTML||W||G)return;
+  const s=ses,n=edits,was=s.of;try{const m=await loadAll(s);if(s===ses&&was!==s.of){await openSes(s,s.stay,m);render();return toast(s.of?'You’re sharing a budget now':'Sharing stopped. This is your own budget')}if(s===ses&&n===edits&&!pend.size&&!$('sheet').innerHTML&&!W&&!G){oldCopy=false;saveErr='';show(m);render()}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh);
 function freshView(){checked=false;recapSeen='';hintVisit=false;Object.assign(S,{tab:'budget',mode:'planned',month:monthOf(todayKey()),q:'',kind:'all',ins:{view:'totals',range:'tm'},open:new Set(),sopen:new Set()});$('hd').innerHTML=''}
 function clearAll(){banks=null;bankLive=null;docs.clear();pend.clear();known.clear();saveErr='';edits++;freshView()}
 // logged in: get their budget. A budget just set up on this device moves into an account that is still empty
-async function openSes(s,stay){
-  const un=new Map(ls.get('budget-unsent-'+s.user.id)||[]),m=await fetchAll(s),d=ls.get('budget-draft');
+async function openSes(s,stay,m){
+  m??=await loadAll(s);const un=new Map(ls.get('budget-unsent-'+bkey(s))||[]),d=ls.get('budget-draft');if(!stay)dropCopy();
   ses=s;store(s,stay);clearAll();trial=false;wantIn=false;ls.set('budget-seen',1);un.forEach((v,k)=>pend.set(k,v));histLoad();
-  show(m);if(!docs.size&&d?.docs?.length&&(!d.mail||d.mail===s.user.email))moveIn(d.docs);
+  show(m);if(!s.of&&!oldCopy&&!docs.size&&d?.docs?.length&&(!d.mail||d.mail===s.user.email))moveIn(d.docs);
   ls.set('budget-draft',null);if(pend.size)later(0);setTimeout(bankCheck,300);
 }
 function moveIn(list){
   repBusy=true;list.forEach(([k,v])=>put(k,v));repBusy=false;ls.set('budget-draft',null);
   const old=ls.get('budget-docs');if(old&&!Object.keys(old).some(k=>/^a_[0-9a-f]{8}_/.test(k)))ls.set('budget-docs',null);
 }
-function signedOut(){if(histKey())ls.set(histKey(),null);hist=[];histB=null;ses=null;store(null);trial=false;wantIn=true;clearAll();loaded=synced=true;closeSheet();render()}
-function startTrial(list){ses=null;store(null);clearAll();trial=true;wantIn=false;list?.forEach(([k,v])=>docs.set(k,v));if(list)saveDraft();loaded=synced=true;render()}
+function signedOut(){dropCopy();oldCopy=false;share=null;if(histKey())ls.set(histKey(),null);hist=[];histB=null;ses=null;store(null);trial=false;wantIn=true;clearAll();loaded=synced=true;closeSheet();render()}
+function startTrial(list){dropCopy();oldCopy=false;share=null;ses=null;store(null);clearAll();trial=true;wantIn=false;list?.forEach(([k,v])=>docs.set(k,v));if(list)saveDraft();loaded=synced=true;render()}
 async function boot(){
+  if(!bootFail&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
   bootFail=false;
   const bk=new URLSearchParams(location.search).get('bank');
   if(bk){ls.set('budget-bank',1);if(bk==='1')ls.set('budget-bank-go',Date.now());history.replaceState(null,'',location.pathname+location.hash)}
@@ -708,7 +725,12 @@ async function boot(){
   const s=stored();
   if(s){
     ses=s;const slow=setTimeout(()=>{if(!loaded)$('mn').innerHTML='<p class="stat">Still getting your budget…</p>'},6000);
-    try{await openSes(s,!!s.stay);render()}catch(e){if(ses===s&&!e.gone){bootFail=true;$('mn').innerHTML='<p class="stat">No connection. Check your internet and open the app again.</p>'}}
+    try{
+      const net=loadAll(s);net.catch(()=>{});const cp=s.stay?await readCopy(s):null;
+      // no signal, or a very slow one: open the copy, and keep trying quietly
+      const got=cp?await Promise.race([net.catch(e=>{if(e.status||e.gone)throw e;return 0}),nap(4500).then(()=>0)]):await net;
+      if(got===0){oldCopy=true;share=cp.share;await openSes(s,true,cp.m);saveErr='You’re offline. Your changes will save when you’re back.';lastLoad=0;const again=()=>{if(oldCopy&&s===ses)refresh().finally(()=>setTimeout(again,8000))};setTimeout(again,3000)}else await openSes(s,!!s.stay,got);
+      render()}catch(e){if(ses===s&&!e.gone){bootFail=true;$('mn').innerHTML='<p class="stat">No connection. Check your internet and open the app again.</p>'}}
     clearTimeout(slow);return;
   }
   const d=ls.get('budget-draft');
@@ -718,6 +740,56 @@ async function boot(){
   const old=ls.get('budget-docs'),keepers=old?Object.entries(old).filter(([k])=>!/^a_[0-9a-f]{8}_/.test(k)&&k!=='login'):[];
   startTrial(keepers.length?keepers:undefined);
 }
+/* ---------- share with a partner: each keeps their own login, both use one budget. The server decides who gets in ---------- */
+const askSrv=async(s,f,body={})=>call('/rest/v1/rpc/'+f,{method:'POST',body,token:await pass(s)});
+function shareSheet(){const r=share?.role,back=()=>shareSheet(),why=e=>e.status===429?'Too many tries. Try again in an hour.':!e.status?'No connection. Try again.':'Something went wrong. Try again.';
+  openSheet('Share with a partner',(r?`<div class="bt"><b class="shw">${esc(share.email)}</b><span>${r==='owner'?'sees and changes this budget with you':'shares this budget with you'}</span></div><p class="bno">${r==='owner'?'They keep their own login. If you stop, they lose access right away and your budget stays with you.':'If you leave, you go back to your own budget.'}</p>`:'<p class="bno shp">You both see and change the same budget. Each of you keeps your own login.</p>')+`<div id="sh-b"></div><div class="err" id="sh-e" role="alert"></div><div class="acts col">${r?`<button type="button" class="btn del" id="sh-x">${r==='owner'?'Stop sharing':'Leave this budget'}</button>`:'<button type="button" class="btn g" id="sh-i">Invite my partner</button><button type="button" class="btn ghost" id="sh-c">I have a code</button>'}</div>`,()=>{
+    const bad=e=>{$('sh-e')&&($('sh-e').textContent=typeof e==='string'?e:why(e))},busy=async(b,f)=>{if(b.disabled)return;b.disabled=true;bad('');try{await f()}catch(e){if(e.status===409){share=await askSrv(ses,'share_info').catch(()=>share);if($('sh-e'))back()}else bad(e)}b.disabled=false};
+    $('sh-x')?.addEventListener('click',e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to '+(r==='owner'?'stop sharing':'leave');return}busy(b,async()=>{const s=ses;if(pend.size)await flush();await askSrv(s,'share_stop');share=null;if(s!==ses)return;closeSheet();if(s.of){dropCopy();ls.set(histKey(),null);ls.set('budget-unsent-'+bkey(s),null);s.of=undefined;await openSes(s,s.stay);render()}toast(r==='owner'?'Sharing stopped':'You’re back in your own budget')})});
+    $('sh-i')?.addEventListener('click',e=>busy(e.target,async()=>{const c=await askSrv(ses,'share_start'),t=c.slice(0,5)+'-'+c.slice(5);if(!$('sh-b'))return;$('sh-b').innerHTML=`<div class="shc"><b>${esc(t)}</b><span>Works once, for one day</span></div><ol class="shl"><li>Your partner makes an account at ${esc(location.host+location.pathname)}</li><li>They open the menu and tap Share with a partner</li><li>They tap I have a code and type this</li></ol>`;
+      e.target.textContent=navigator.share?'Send it':'Copy it';e.target.outerHTML=e.target.outerHTML.replace('sh-i','sh-s');$('sh-s').disabled=false;$('sh-s').addEventListener('click',()=>{const m=`Join my budget. Make an account at ${location.origin+location.pathname}, open the menu, tap Share with a partner, then I have a code: ${t}`;navigator.share?navigator.share({text:m}).catch(()=>{}):navigator.clipboard?.writeText(m).then(()=>toast('Copied'),()=>{})})}));
+    $('sh-c')?.addEventListener('click',()=>{const b=$('sh-c');if($('sh-t')){const v=$('sh-t').value.trim();if(v.replace(/[^a-z0-9]/gi,'').length<10){$('sh-t').focus();return bad('Type the whole code.')}
+        return busy(b,async()=>{const s=ses;if(pend.size)await flush();if(!await askSrv(s,'share_join',{code:v}))return bad('That code isn’t right, or it’s too old. Ask for a new one.');if(s!==ses)return;closeSheet();await openSes(s,s.stay);render();toast('You’re sharing a budget now')})}
+      $('sh-i').remove();document.querySelector('.shp').textContent='You’ll use your partner’s budget. Your own is kept, and comes back if you stop sharing.';$('sh-b').innerHTML='<div class="gf"><label for="sh-t">Code from your partner</label><input id="sh-t" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-23456"></div>';b.textContent='Join';b.classList.replace('ghost','g');$('sh-t').addEventListener('keydown',e=>{if(e.key==='Enter')b.click()});$('sh-t').focus()})})}
+// while two people use one budget, look for the other's changes now and then
+setInterval(()=>{if(share?.role&&!document.hidden&&ses)refresh()},30000);
+
+/* ---------- photo of a receipt: read on this phone. The photo is never sent or saved ---------- */
+let rdr=null;
+function reader(){return rdr??=(async()=>{const w=new Worker('reader/worker.js'),base=new URL('reader/',location.href).href.replace(/\/$/,'');let n=0;const wait=new Map();
+  w.onmessage=e=>{const {jobId,status,data}=e.data,p=wait.get(jobId);if(!p)return;if(status==='resolve'){wait.delete(jobId);p[0](data)}else if(status==='reject'){wait.delete(jobId);p[1](new Error('reader'))}};
+  w.onerror=()=>{rdr=null;wait.forEach(p=>p[1](new Error('reader')));wait.clear()};
+  const go=(action,payload)=>new Promise((y,x)=>{const jobId='j'+ ++n;wait.set(jobId,[y,x]);w.postMessage({workerId:'w1',jobId,action,payload})});
+  await go('load',{options:{lstmOnly:true,corePath:base+'/tesseract-core-simd-lstm.wasm.js',logging:false}});
+  await go('loadLanguage',{langs:'eng',options:{langPath:base,cacheMethod:'none',gzip:true,lstmOnly:true}});await go('initialize',{langs:'eng',oem:1,config:{}});
+  await go('setParameters',{params:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}});
+  return async blob=>{const im=new Uint8Array(await blob.arrayBuffer());return (await go('recognize',{image:im,options:{},output:{text:true,blocks:false,hocr:false,tsv:false}})).text||''}})().catch(e=>{rdr=null;throw e})}
+// gray, more contrast, and a size the reader is good at
+async function flatten(file){let im;try{im=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){im=await new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=URL.createObjectURL(file)})}
+  const k=Math.min(2.2,Math.max(1100/im.width,.2),2600/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);
+  // each spot is compared with the brightness around it, so shadows don't matter
+  const d=g.getImageData(0,0,c.width,c.height),a=d.data,w=c.width,h=c.height,s=24,gw=Math.ceil(w/s),gh=Math.ceil(h/s),hi=new Float32Array(gw*gh),L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=.3*a[i*4]+.59*a[i*4+1]+.11*a[i*4+2];
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=[];for(let q=y*s;q<Math.min(h,y*s+s);q+=3)for(let p=x*s;p<Math.min(w,x*s+s);p+=3)v.push(L[q*w+p]);v.sort((m,n)=>m-n);hi[y*gw+x]=v[Math.floor(v.length*.85)]||1}
+  const H=(x,y)=>hi[Math.max(0,Math.min(gh-1,y))*gw+Math.max(0,Math.min(gw-1,x))];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const fx=x/s-.5,fy=y/s-.5,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,b=(H(ix,iy)*(1-u)+H(ix+1,iy)*u)*(1-v)+(H(ix,iy+1)*(1-u)+H(ix+1,iy+1)*u)*v,t=Math.max(0,Math.min(255,(L[y*w+x]/Math.max(30,b)-.45)/.5*255)),i=(y*w+x)*4;a[i]=a[i+1]=a[i+2]=t}
+  g.putImageData(d,0,0);return new Promise(r=>c.toBlob(r,'image/png'))}
+// {amount, date, shop} from the words on it, each only when it is clear
+function readReceipt(text,known=[],today=todayKey()){
+  const l=text.split('\n').map(x=>x.trim()).filter(Boolean),amt=x=>[...x.replace(/(\d)\s*[.,]\s*(\d\d)(?!\d)/g,'$1.$2').matchAll(/(?<![\d.])(\d{1,3}(?:,\d{3})+|\d{1,6})\.(\d\d)(?!\d)/g)].map(m=>+(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0&&v<1e5),o={};
+  const rank=x=>/sub\s*-?\s*t[o0]t|tax(?!.*t[o0]tal)|saving|saved|t[o0]tal (items|number|qty|disc|tax)|items? sold|points|change|tender|cash back/i.test(x)?0:/grand t[o0]t|(amount|balance|t[o0]tal) due|t[o0]tal (sale|purchase|amount|paid)|amount paid/i.test(x)?3:/\bt[o0]ta[l1i]\b/i.test(x)?2:/\b(balance|amount|charge[d]?|visa|mastercard|debit|credit)\b/i.test(x)?1:0;
+  let best=0;l.forEach((x,i)=>{const r=rank(x);if(!r||r<best)return;let a=amt(x);if(!a.length&&r>1&&l[i+1]&&!/[a-z]{4}/i.test(l[i+1]))a=amt(l[i+1]);if(a.length&&(r>best||!o.amount)){best=r;o.amount=a.at(-1)}});
+  const D=(y,m,d)=>{y=+y;if(y<100)y+=2000;const k=y+'-'+pad(+m)+'-'+pad(+d),t=new Date(k+'T12:00');return +m>=1&&+m<=12&&+d>=1&&+d<=31&&t.getDate()===+d&&k<=today&&dayNo(today)-dayNo(k)<800?k:''};
+  for(const x of l){let m=x.match(/\b(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/),k=m&&D(m[1],m[2],m[3]);if(!k&&(m=x.match(/\b(\d{1,2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(20\d\d|\d\d)\b/)))k=D(m[3],m[1],m[2]);if(!k&&(m=x.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b/i)))k=D(m[3],MN.findIndex(n=>lowr(n).startsWith(lowr(m[1])))+1,m[2]);if(k){o.date=k;break}}
+  const flat=x=>lowr(x).replace(/[^a-z0-9]/g,''),top=l.slice(0,8),k=known.filter(n=>flat(n).length>3).sort((a,b)=>b.length-a.length).find(n=>top.some(x=>flat(x).includes(flat(n))));
+  o.shop=k||((top.slice(0,5).find(x=>{const a=x.replace(/[^a-z]/gi,'');return a.length>=3&&a.length>=x.replace(/\s/g,'').length*.7&&!/^(welcome|thank|receipt|store|tel|phone|order|cashier|customer|sale)\b/i.test(x)})||'').replace(/[^\w&'’. -]/g,'').replace(/\s+/g,' ').trim().slice(0,40));
+  if(o.shop&&!k&&o.shop===o.shop.toUpperCase())o.shop=o.shop.toLowerCase().replace(/(^|[\s&.-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());return o}
+// asks for the photo, then fills in what it could read. The person checks it and saves
+function readShot(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.id='t-file';f.hidden=true;$('sheet').append(f);
+  f.addEventListener('change',async()=>{const file=f.files[0],b=$('t-sho'),form=$('tf');if(!file||!b)return;b.disabled=true;b.classList.add('rd');b.textContent=rdr?'Reading…':'Getting ready. This takes longer the first time…';$('t-err').textContent='';
+    let r=null,off=false;try{const p=reader();const im=await flatten(file);const go=await p;if(b.isConnected)b.textContent='Reading…';r=readReceipt(await go(im),[...new Set(realTx().map(t=>t.merchant).filter(Boolean))])}catch(e){off=!rdr}
+    f.remove();if($('tf')!==form)return;b.disabled=false;b.classList.remove('rd');const set=(id,v)=>{const x=$(id);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}))};
+    if(r?.shop)set('t-mer',r.shop);if(r?.date)set('t-date',r.date);if(r?.amount)set('t-amt',money(r.amount));
+    b.textContent=r?.amount?'Take it again':'Photo of a receipt';$('t-err').innerHTML=off?'Couldn’t get the reader. Check your connection.':!r?.amount?'Couldn’t read the total. Try a flat, bright photo, or type it in.':'<span class="okm">Check that this is right, then save.</span>'});
+  f.click()}
 
 /* ---------- derived data ---------- */
 // counts every change, so lists that take a while are only worked out again after one
@@ -1763,11 +1835,12 @@ function repSheet(id,v){
     $('r-ok').addEventListener('click',()=>{const x=rule();closeSheet();setRepeat(m,id,x)});
   });
 }
+const shoot=typeof readShot==='function'?readShot:null;// only on the website
 function txSheet(t,kind='expense'){
   const isNew=!t;t=t||{type:kind,amount:'',date:todayKey(),merchant:'',itemId:'',note:''};
   // a payment shows the label the debt was for. It counts in the Debt category
   const real=d=>itemMap()[d.item]?d.item:d.at,d0=docs.get(t.debt);let type=t.type,rule=docs.get(t.rep),rep=rule?every(rule):null;
-  openSheet(isNew?'Add transaction':'Edit transaction',`<div class="seg" role="group" aria-label="Type"><button data-ty="expense" aria-pressed="${type==='expense'}">− Expense</button><button data-ty="income" aria-pressed="${type==='income'}">+ Income</button></div>
+  openSheet(isNew?'Add transaction':'Edit transaction',`<div class="seg" role="group" aria-label="Type"><button data-ty="expense" aria-pressed="${type==='expense'}">− Expense</button><button data-ty="income" aria-pressed="${type==='income'}">+ Income</button></div>${isNew&&shoot?'<button type="button" class="link isee" id="t-sho">Photo of a receipt</button>':''}
    <form id="tf"><div class="f"><label for="t-amt">Amount</label><span class="amtw"><input id="t-amt" inputmode="none" enterkeyhint="done" placeholder="$0.00" value="${t.amount?money(Number(t.amount)):''}" required><button type="button" class="ent" id="t-ent">Enter</button></span></div>
    <div class="f"><label for="t-date">Date</label><span class="tdw"><b id="t-day" aria-hidden="true"></b><input id="t-date" type="date" value="${esc(t.date)}" required></span></div>
    <div class="f"><label for="t-mer" id="t-merl">${type==='income'?'From':'Merchant'}</label><input id="t-mer" aria-required="true" placeholder="${type==='income'?'Who paid you':'Name'}" value="${esc(t.merchant)}" autocomplete="off"></div>
@@ -1811,7 +1884,7 @@ function txSheet(t,kind='expense'){
     $('t-mer').addEventListener('input',()=>{$('t-mer').closest('.f').classList.remove('bad');if($('t-err').textContent.startsWith('Enter who'))$('t-err').textContent=''});
     $('t-mer').addEventListener('change',()=>{if(lab.value)return;const v=$('t-mer').value.trim().toLowerCase();const prev=txs().filter(x=>x.type===type&&x.merchant?.toLowerCase()===v&&x.itemId).sort(byDate)[0];if(prev&&itemMap()[prev.itemId]){lab.value=prev.itemId;autoPay();labShow(true)/* the line it adds must not move what is being tapped */}});
     const del=stop=>{const old=docs.get(t.id);put(t.id,null);if(stop)put(rule.id,null);closeSheet();toast(stop?'Deleted. It won’t repeat anymore':'Transaction deleted',()=>{if(stop)put(rule.id,rule);put(t.id,old)})};
-    $('t-spl')?.addEventListener('click',()=>splitSheet(docs.get(t.id)||t));$('t-iou')?.addEventListener('click',()=>iouForm(docs.get(t.id)||t));
+    $('t-sho')?.addEventListener('click',()=>shoot());$('t-spl')?.addEventListener('click',()=>splitSheet(docs.get(t.id)||t));$('t-iou')?.addEventListener('click',()=>iouForm(docs.get(t.id)||t));
     $('t-del')?.addEventListener('click',()=>{if(!rule)return del();const a=$('t-del').parentElement;a.classList.add('col');a.innerHTML='<button type="button" class="btn del" id="t-d1">Delete just this one</button><button type="button" class="btn del" id="t-d2">Delete and stop repeating</button>';$('t-d1').addEventListener('click',()=>del());$('t-d2').addEventListener('click',()=>del(true));$('t-d1').focus()});
     if(isNew)setTimeout(()=>{const a=$('t-amt');if(a&&!a.value&&!$('sheet').contains(document.activeElement?.closest('.f')))a.focus()},320);
     $('tf').addEventListener('submit',e=>{e.preventDefault();{const i=labp.querySelector('.qln3 input');if(i?.value.trim())i.save()}// a name still being typed counts
@@ -2285,11 +2358,11 @@ function groupSheet(gid){
 }
 function menuSheet(){
   const ns=txs().some(t=>t.sample),row=(id,t,v='')=>`<button type="button" class="mrow" id="${id}"><span>${t}</span>${v?`<em>${esc(v)}</em>`:''}${ICON.r}</button>`;
-  openSheet('Menu',`<div class="mnu">${row('m-bl','Bills and subscriptions')}${owedList().length?row('m-pp','Payoff plan'):''}${row('m-pk','Paycheck plan')}${row('m-tr','Trips and holidays')}${row('m-io','Who owes me',owesMe().length?money(sum(owesMe().map(d=>d.amount))):'')}${row('m-ru','Label rules')}${row('m-wk','Weekly check-in',weekP()?.day>=0?DAYS[weekP().day]:'')}${row('m-hs','Recent changes')}<button type="button" class="mrow" id="m-hd" role="switch" aria-checked="${hideOn}"><span>Hide amounts</span><i class="sw"></i></button><h3>Account</h3>${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Bank accounts',prefs().bank?prefs().bank+' connected':'Add'):''}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button>${login()?row('m-dl','Download my data'):''}${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
+  openSheet('Menu',`<div class="mnu">${row('m-bl','Bills and subscriptions')}${owedList().length?row('m-pp','Payoff plan'):''}${row('m-pk','Paycheck plan')}${row('m-tr','Trips and holidays')}${row('m-io','Who owes me',owesMe().length?money(sum(owesMe().map(d=>d.amount))):'')}${row('m-ru','Label rules')}${row('m-wk','Weekly check-in',weekP()?.day>=0?DAYS[weekP().day]:'')}${row('m-hs','Recent changes')}<button type="button" class="mrow" id="m-hd" role="switch" aria-checked="${hideOn}"><span>Hide amounts</span><i class="sw"></i></button><h3>Account</h3>${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Bank accounts',prefs().bank?prefs().bank+' connected':'Add'):''}${row('m-sh','Share with a partner',share?.role?'On':'')}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button>${login()?row('m-dl','Download my data'):''}${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
     $('m-nm').addEventListener('click',()=>nameSheet('Your name',prefs().name||'',v=>savePrefs({name:v})));
     $('m-bl').addEventListener('click',()=>billSheet());$('m-ru').addEventListener('click',ruleSheet);$('m-pk').addEventListener('click',paySheet);$('m-wk').addEventListener('click',weekSheet);$('m-hs').addEventListener('click',changeSheet);$('m-tr').addEventListener('click',tripList);$('m-io').addEventListener('click',iouSheet);$('m-pp')?.addEventListener('click',planSheet);$('m-dl')?.addEventListener('click',download);$('m-hd').addEventListener('click',()=>{setHide(!hideOn);$('m-hd').setAttribute('aria-checked',hideOn)});
     $('m-rs')?.addEventListener('click',()=>{[...docs.entries()].forEach(([k,d])=>{if(d.sample)put(k,null)});const u=usedIds();saveGroups(groups().map(g=>({...g,items:g.items.filter(i=>!i.s||u.has(i.id))})).filter(g=>g.items.length||!g.s));closeSheet()});
-    $('m-pw')?.addEventListener('click',()=>{closeSheet();openLogin('change')});$('m-bk')?.addEventListener('click',bankSheet);$('m-out')?.addEventListener('click',logOut);
+    $('m-pw')?.addEventListener('click',()=>{closeSheet();openLogin('change')});$('m-bk')?.addEventListener('click',bankSheet);$('m-sh')?.addEventListener('click',shareSheet);$('m-out')?.addEventListener('click',logOut);
     $('m-dk').addEventListener('click',()=>{const on=!isDark();setDark(on);$('m-dk').setAttribute('aria-checked',on);savePrefs({dark:on})});
     $('m-del')?.addEventListener('click',askDelete);
   });
@@ -2821,7 +2894,7 @@ async function logGo(){
       openLogin('sent');G.t=['Check your email',`If ${email} has an account, we sent a link to reset the password. Check your spam folder too.`];drawLogin();return}
     if(s==='reset'){await setPw(g.s);await openSes(g.s,false);g.busy=false;enter();toast('Password changed');return}
     if(s==='change'){const n=await logIn(ses.user.email,pw).catch(e=>{throw e.code==='invalid_credentials'?Object.assign(e,{say:'Your current password isn’t right.'}):e});
-      const st=!!ses.stay;ses=n;store(n,st);await setPw(n);g.busy=false;enter();toast('Password changed')}
+      const st=!!ses.stay;n.of=ses.of;ses=n;store(n,st);await setPw(n);g.busy=false;enter();toast('Password changed')}
   }catch(e){if(G!==g)return;g.busy=false;$('g-ok').disabled=false;err(e.say||why(e),['invalid_credentials','email_not_confirmed'].includes(e.code)?'g-pw':/email|user/.test(e.code||'')?'g-mail':'')}
 }
 async function logOut(){
@@ -2844,15 +2917,15 @@ const bankWhy=e=>!e.status?'No connection. Try again.':BANK_WHY[e.code]||'Someth
 // BANK_REAL: false while only pretend banks work. Turn on, with the server's production address, to offer it to everyone.
 // Until then it shows on a phone that used the try link, or for someone who has already used it
 const BANK_REAL=false;
-const bankShow=()=>BANK_REAL||!!ls.get('budget-bank'),bankOn=()=>!!ses&&(bankShow()||prefs().bank!==undefined);
+const bankShow=()=>BANK_REAL||!!ls.get('budget-bank'),bankOn=()=>!!ses&&!ses.of&&(bankShow()||prefs().bank!==undefined);
 // the welcome's bank box. Connecting needs an account, so it opens right after they make one
 const welBank=()=>bankShow()?`<button type="button" class="wbox ${W.bank?'ok':''}" data-w="bank" aria-pressed="${!!W.bank}"><span><b>Bank account</b><small>${W.bank?'You’ll connect it after you make your account':'Optional. Adds purchases for you'}</small></span>${W.bank?TICK:'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button>`:'';
-function bankNext(){if(ses&&prefs().bankWant){savePrefs({bankWant:undefined,bank:prefs().bank||0});bankSheet()}}
+function bankNext(){if(ses&&!ses.of&&prefs().bankWant){savePrefs({bankWant:undefined,bank:prefs().bank||0});bankSheet()}}
 const setBanks=b=>{banks=b;if((prefs().bank||0)!==b.length)savePrefs({bank:b.length})};
 // what the server added shows up here
 async function pull(){
   if(pend.size)await flush();const s=ses,n=edits;if(!s||pend.size)return;
-  const m=await fetchAll(s);if(s===ses&&n===edits&&!pend.size){show(m);render()}
+  const m=await fetchAll(s);if(s===ses&&n===edits&&!pend.size){oldCopy=false;show(m);render()}
 }
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function bankSync(now,wait){
