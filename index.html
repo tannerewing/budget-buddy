@@ -383,7 +383,7 @@ html{background:var(--bg);overscroll-behavior-y:none}
 #mk{position:fixed;left:0;right:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);box-sizing:border-box;padding:6px max(10px,calc(50% - 250px)) calc(10px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}#mk[hidden]{display:none}
 .mkt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 0 4px 6px}.mkt b{min-width:0;font-size:20px;color:var(--brand2);white-space:nowrap;overflow:hidden}
 #mk button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.mkt button{flex:none;border:0;background:none;color:var(--brand2);font-weight:700;font-size:17px;min-height:44px;padding:0 10px}
-.mkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.mkg button{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:23px;font-weight:600;line-height:1;display:grid;place-items:center;padding:0}.mkg .op{background:color-mix(in srgb,var(--brand) 14%,var(--bg));border-color:transparent;color:var(--brand2);font-size:26px}.mkg .eq{background:var(--fill);border-color:transparent;color:#fff;font-size:26px}.mkt span{display:flex;gap:6px;flex:none}.mkt [data-k=del]{width:52px;display:grid;place-items:center;color:var(--ink)}.mkt svg{width:26px;height:26px}.mkt [data-k=del]:active{color:var(--brand2)}.mkg button:active{background:var(--brand);color:#fff}
+.mkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.mkg button{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:23px;font-weight:600;line-height:1;display:grid;place-items:center;padding:0}.mkg .op{background:color-mix(in srgb,var(--brand) 14%,var(--bg));border-color:transparent;color:var(--brand2);font-size:26px}.mkg .eq{background:var(--fill);border-color:transparent;color:#fff;font-size:26px}.mkt span{display:flex;gap:6px;flex:none}#mk [data-k=del]{touch-action:none;-webkit-touch-callout:none}.mkt [data-k=del]{width:52px;display:grid;place-items:center;color:var(--ink)}.mkt svg{width:26px;height:26px}.mkt [data-k=del]:active{color:var(--brand2)}.mkg button:active{background:var(--brand);color:#fff}
 @media(max-height:600px){.mkg button{height:42px}.mkg{gap:5px}}@media(max-height:430px){.mkg button{height:32px}.mkt{min-height:34px}}
 body:has(#mk:not([hidden])) main{padding-bottom:340px}
 /* one dark red everywhere */
@@ -2270,7 +2270,11 @@ document.addEventListener('focusout',e=>{const a=e.target;if(!isAmt(a))return;
   setTimeout(mathSync,250)});
 window.visualViewport?.addEventListener('resize',mathPlace);window.visualViewport?.addEventListener('scroll',mathPlace);
 ['pointerdown','mousedown'].forEach(t=>mk.addEventListener(t,e=>e.preventDefault()));
-mk.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-k]'),a=document.activeElement;if(!b||!isAmt(a))return;
+// holding delete clears the whole amount; the tap that ends the hold does nothing more
+let wipeT=0,wiped=false;
+mk.addEventListener('pointerdown',e=>{wiped=false;clearTimeout(wipeT);if(e.target.closest('[data-k=del]'))wipeT=setTimeout(()=>{const a=document.activeElement;if(!isAmt(a))return;wiped=true;a.value='';fresh=false;padded=true;a.dispatchEvent(new Event('input',{bubbles:true}))},400)});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(wipeT)));mk.addEventListener('contextmenu',e=>e.preventDefault());
+mk.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-k]'),a=document.activeElement;if(!b||!isAmt(a))return;if(wiped&&b.dataset.k==='del'){wiped=false;return}
   const k=b.dataset.k,v=a.value,op=/[+−×÷]/.test(k);
   if(k==='rep'){const v=Math.abs(num(a.value)),id=a.dataset.item,r=repOn(id,S.month),same=v===(plan(S.month)[id]||0);if(!v&&!r){$('mk-t').textContent='Amount first';return}a.blur();setTimeout(()=>repSheet(id,same&&r?r.v:v||r.v),0);return}
   if(k==='done'){if(a.id==='t-amt')$('t-ent').click();else a.blur();return}
