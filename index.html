@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f2e8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-RQYTSs8LsIdWsCf8zued8TC2xQRZiwg15BZ8cHw+qts=' 'sha256-X6UpGXD1kyaHVcZZLs+IziDpBjGB8/7m5ani0ha40rs=' 'sha256-SW0b7bYpbWw2OSy03KbN22IJDqAT9N4Hzb/4cSh9WKo=';style-src 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;connect-src https://llyjdfyltqpbexhohsse.supabase.co;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f2e8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-RQYTSs8LsIdWsCf8zued8TC2xQRZiwg15BZ8cHw+qts=' 'sha256-X6UpGXD1kyaHVcZZLs+IziDpBjGB8/7m5ani0ha40rs=' 'sha256-s4ZIskAg1mwJuTXrBieGu2QJXjfMr4MycgkmJ+fFips=';style-src 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;connect-src https://llyjdfyltqpbexhohsse.supabase.co;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>Budget Buddy</title><script>if(self!==top)document.documentElement.style.display='none'</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -100,6 +100,7 @@ nav button[aria-current=page]{color:var(--brand2)}
 .wkr{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--line);font-weight:600}.wkr span{flex:1;min-width:0}.wkr small{display:block;color:var(--mute);font-size:14px;font-weight:400;overflow-wrap:anywhere}.wkr>i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line)}.wkr>i svg{width:15px;height:15px;visibility:hidden}.wkr.ok>i{background:var(--brand2);border-color:var(--brand2);color:var(--bg)}.wkr.ok>i svg{visibility:visible}.wkr .chip{color:var(--brand2);border-color:var(--brand2)}.wkd{margin-top:18px}.yb i{min-height:1px}
 .bt b.shw{font-size:20px;overflow-wrap:anywhere}.shc{text-align:center;border:1.5px solid var(--brand);border-radius:14px;padding:18px 10px;margin:6px 0 14px}.shc b{display:block;font-size:30px;font-weight:800;letter-spacing:.06em}.shc span{color:var(--mute);font-size:14px}.shl{margin:0 0 8px;padding-left:20px;line-height:1.5}.shl li{margin:6px 0;overflow-wrap:anywhere}
 .okm{color:var(--brand2)}.link.rd{opacity:.75}
+html[lang=es] .iseg button{font-size:14px}@media(max-width:350px){html[lang=es] .seg button,html[lang=es] .iseg button,html[lang=es] .sh .tseg button{font-size:12px}}
 .tx{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:start}
 .tx:last-child{border-bottom:0}
 .dt{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.05;color:var(--mute);font-weight:600}
@@ -812,7 +813,7 @@ function histTxt(ch){const nm=(id,...gs)=>gs.flatMap(g=>g?.groups||[]).flatMap(g
   if(G){const f=d=>(d?.groups||[]).flatMap(g=>[[g.id,g.name],...(g.items||[]).map(i=>[i.id,i.name])]),a=new Map(f(G[1])),b=new Map(f(G[2])),add=[...b].filter(x=>!a.has(x[0])),del=[...a].filter(x=>!b.has(x[0])),re=[...b].filter(x=>a.has(x[0])&&a.get(x[0])!==x[1]);
     return add.length&&!del.length?`Added ${add.length<3?add[0][1]:add.length+' categories'}`:del.length?`Deleted ${del.length<3?del[0][1]:del.length+' categories'}`:re.length?`Renamed ${a.get(re[0][0])} to ${re[0][1]}`:'Categories reordered'}
   const pl=ch.filter(x=>/^plan-/.test(x[0]));if(pl.length){const [k,a,b]=pl[0],A=a?.amounts||{},B=b?.amounts||{},d=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(i=>(A[i]||0)!==(B[i]||0));return d.length===1&&pl.length===1&&at(d[0])?`${at(d[0])}: ${money(A[d[0]]||0)} to ${money(B[d[0]]||0)}`:d.length?`${mName(k.slice(5))} budget changed`:''}
-  if(ch.some(x=>x[0]==='repeat'))return 'Repeating amounts changed';const P=ch.find(x=>x[0]==='prefs'),df=k=>JSON.stringify(P[1]?.[k])!==JSON.stringify(P[2]?.[k]);return P?df('rules')?'Label rules changed':df('roll')?'Roll over changed':df('pay')?'Payoff plan changed':df('worth')?'Net worth changed':'':''}
+  if(ch.some(x=>x[0]==='repeat'))return 'Repeating amounts changed';const P=ch.find(x=>x[0]==='prefs'),df=k=>JSON.stringify(P[1]?.[k])!==JSON.stringify(P[2]?.[k]);return P?df('rules')?'Label rules changed':df('roll')?'Roll over changed':df('pay')?'Payoff plan changed':JSON.stringify(P[1]?.worth?.own||[])!==JSON.stringify(P[2]?.worth?.own||[])?'Net worth changed':'':''}
 // puts back only what that change touched; anything changed since stays
 function histBack(w,n,c){const J=JSON.stringify,ob=x=>x&&typeof x==='object',ids=a=>Array.isArray(a)&&a.every(x=>ob(x)&&x.id!==undefined);if(J(c)===J(n))return w;if(J(w)===J(n))return c;
   if(ids(c)&&ids(w||[])&&ids(n||[])){const W=new Map((w||[]).map(x=>[x.id,x])),N=new Map((n||[]).map(x=>[x.id,x])),C=new Set(c.map(x=>x.id));return [...c.filter(x=>W.has(x.id)||!N.has(x.id)).map(x=>W.has(x.id)&&N.has(x.id)?histBack(W.get(x.id),N.get(x.id),x):x),...(w||[]).filter(x=>!N.has(x.id)&&!C.has(x.id))]}
@@ -2358,9 +2359,9 @@ function groupSheet(gid){
 }
 function menuSheet(){
   const ns=txs().some(t=>t.sample),row=(id,t,v='')=>`<button type="button" class="mrow" id="${id}"><span>${t}</span>${v?`<em>${esc(v)}</em>`:''}${ICON.r}</button>`;
-  openSheet('Menu',`<div class="mnu">${row('m-bl','Bills and subscriptions')}${owedList().length?row('m-pp','Payoff plan'):''}${row('m-pk','Paycheck plan')}${row('m-tr','Trips and holidays')}${row('m-io','Who owes me',owesMe().length?money(sum(owesMe().map(d=>d.amount))):'')}${row('m-ru','Label rules')}${row('m-wk','Weekly check-in',weekP()?.day>=0?DAYS[weekP().day]:'')}${row('m-hs','Recent changes')}<button type="button" class="mrow" id="m-hd" role="switch" aria-checked="${hideOn}"><span>Hide amounts</span><i class="sw"></i></button><h3>Account</h3>${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Bank accounts',prefs().bank?prefs().bank+' connected':'Add'):''}${row('m-sh','Share with a partner',share?.role?'On':'')}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button>${login()?row('m-dl','Download my data'):''}${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
+  openSheet('Menu',`<div class="mnu">${row('m-bl','Bills and subscriptions')}${owedList().length?row('m-pp','Payoff plan'):''}${row('m-pk','Paycheck plan')}${row('m-tr','Trips and holidays')}${row('m-io','Who owes me',owesMe().length?money(sum(owesMe().map(d=>d.amount))):'')}${row('m-ru','Label rules')}${row('m-wk','Weekly check-in',weekP()?.day>=0?DAYS[weekP().day]:'')}${row('m-hs','Recent changes')}<button type="button" class="mrow" id="m-hd" role="switch" aria-checked="${hideOn}"><span>Hide amounts</span><i class="sw"></i></button><h3>Account</h3>${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Bank accounts',prefs().bank?prefs().bank+' connected':'Add'):''}${row('m-sh','Share with a partner',share?.role?'On':'')}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button><button type="button" class="mrow" id="m-es" role="switch" aria-checked="${es}"><span>Español</span><i class="sw"></i></button>${login()?row('m-dl','Download my data'):''}${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
     $('m-nm').addEventListener('click',()=>nameSheet('Your name',prefs().name||'',v=>savePrefs({name:v})));
-    $('m-bl').addEventListener('click',()=>billSheet());$('m-ru').addEventListener('click',ruleSheet);$('m-pk').addEventListener('click',paySheet);$('m-wk').addEventListener('click',weekSheet);$('m-hs').addEventListener('click',changeSheet);$('m-tr').addEventListener('click',tripList);$('m-io').addEventListener('click',iouSheet);$('m-pp')?.addEventListener('click',planSheet);$('m-dl')?.addEventListener('click',download);$('m-hd').addEventListener('click',()=>{setHide(!hideOn);$('m-hd').setAttribute('aria-checked',hideOn)});
+    $('m-bl').addEventListener('click',()=>billSheet());$('m-ru').addEventListener('click',ruleSheet);$('m-pk').addEventListener('click',paySheet);$('m-wk').addEventListener('click',weekSheet);$('m-es').addEventListener('click',()=>{setEs(!es,true);$('m-es').setAttribute('aria-checked',es)});$('m-hs').addEventListener('click',changeSheet);$('m-tr').addEventListener('click',tripList);$('m-io').addEventListener('click',iouSheet);$('m-pp')?.addEventListener('click',planSheet);$('m-dl')?.addEventListener('click',download);$('m-hd').addEventListener('click',()=>{setHide(!hideOn);$('m-hd').setAttribute('aria-checked',hideOn)});
     $('m-rs')?.addEventListener('click',()=>{[...docs.entries()].forEach(([k,d])=>{if(d.sample)put(k,null)});const u=usedIds();saveGroups(groups().map(g=>({...g,items:g.items.filter(i=>!i.s||u.has(i.id))})).filter(g=>g.items.length||!g.s));closeSheet()});
     $('m-pw')?.addEventListener('click',()=>{closeSheet();openLogin('change')});$('m-bk')?.addEventListener('click',bankSheet);$('m-sh')?.addEventListener('click',shareSheet);$('m-out')?.addEventListener('click',logOut);
     $('m-dk').addEventListener('click',()=>{const on=!isDark();setDark(on);$('m-dk').setAttribute('aria-checked',on);savePrefs({dark:on})});
@@ -2404,7 +2405,7 @@ function billSheet(tab='due'){
   const row=(b,sm,v)=>`<div class="drow bl"><span>${esc(b.name)}<small>${sm}${b.up?` · <em>up ${money(b.up)}</em>`:''}</small></span><b>${v}</b>${b.debt?'':`<button type="button" class="cx" data-nb="${esc(b.key)}" aria-label="${esc(b.name)} is not a bill">${ICON.x}</button>`}</div>`;
   openSheet('Bills',`<div class="tseg" role="group" aria-label="Show"><button type="button" data-bt="due" aria-pressed="${tab==='due'}">Coming up</button><button type="button" data-bt="sub" aria-pressed="${tab==='sub'}">Subscriptions</button><button type="button" data-bt="year" aria-pressed="${tab==='year'}">Yearly</button></div>`+(tab==='year'?`<div class="bt"><b>${money(sum(yearRows().map(y=>y.have)))}</b><span>set aside so far</span></div>${yearRows().map(y=>`<div class="drow"><span>${esc(y.n)}<small>${money(y.v)} in ${MN[y.m-1]}${y.each?` · ${money(y.each)} a month`:''}</small></span><b>${money(y.have)}</b></div>`).join('')||'<p class="bno">Car registration, holidays, memberships. Set a little aside each month and the bill is already paid for.</p>'}<div class="acts"><button type="button" class="btn g" id="y-add">+ Add yearly cost</button></div>`:tab==='due'?`
     <div class="bt"><b>${money(due||sum(in30.map(b=>b.amt)))}</b><span>${due||!in30.length?`still due in ${MN[+t0.slice(5,7)-1]}`:'due in the next 30 days'}</span>${due&&inc?`<p class="${left<0?'neg':'pos'}">${left<0?`You’re ${money(-left)} short from this month’s income`:`You have enough, with ${money(left)} left over`}</p>`:''}</div>
-    <div class="cal" aria-hidden="true">${['S','M','T','W','T','F','S'].map(d=>`<small>${d}</small>`).join('')}${[...Array(35)].map((_,i)=>{const k=addD(a0,i),n=l.filter(b=>b.on===k).length;return `<span class="${n?'on':''}${k===t0?' now':''}${k<t0?' past':''}">${+k.slice(8)}</span>`}).join('')}</div>
+    <div class="cal" aria-hidden="true">${[...(es?'DLMMJVS':'SMTWTFS')].map(d=>`<small>${d}</small>`).join('')}${[...Array(35)].map((_,i)=>{const k=addD(a0,i),n=l.filter(b=>b.on===k).length;return `<span class="${n?'on':''}${k===t0?' now':''}${k<t0?' past':''}">${+k.slice(8)}</span>`}).join('')}</div>
     ${l.length?l.map(b=>row(b,soon(b.on)[0].toUpperCase()+soon(b.on).slice(1),money(b.amt))).join(''):'<p class="bno">No bills found yet. They show up here once something is charged two or three months in a row, or when you set a purchase to repeat.</p>'}`
    :`<div class="bt"><b>${money(yr)}</b><span>a year on subscriptions</span></div>${subs.length?subs.sort((a,b)=>b.amt*b.y-a.amt*a.y).map(b=>row(b,`${money(b.amt)} ${b.y===12?'a month':b.y===1?'a year':repName(b.r).toLowerCase()}`,`${f0.format(b.amt*b.y)}<i>/yr</i>`)).join(''):'<p class="bno">No subscriptions found yet.</p>'}`),()=>{
     $('y-add')?.addEventListener('click',yearForm);$('sheet').querySelectorAll('[data-bt]').forEach(b=>b.addEventListener('click',()=>billSheet(b.dataset.bt)));
@@ -2565,7 +2566,7 @@ function yearSheet(y=+todayKey().slice(0,4)){const T=txs().filter(t=>t.date.star
   const top=Math.max(1,...mt.map(x=>x.exp)),cat=Object.entries(by).sort((a,b)=>b[1]-a[1]),big=T.filter(t=>t.type==='expense'&&!t.debt).sort((a,b)=>b.amount-a.amount)[0],most=[...shp.values()].sort((a,b)=>b.c-a.c)[0],now=monthOf(todayKey()),done=ms.map((m,i)=>[m,mt[i]]).filter(([m,x])=>x.inc>.004&&m<now),best=done.sort((a,b)=>(b[1].inc-b[1].exp)-(a[1].inc-a[1].exp))[0];
   const sv=sum(goals().map(g=>savedBy(g,y+'-12')-savedBy(g,(y-1)+'-12'))),r=(a,b,c='')=>`<p class="rcr"><span>${a}</span><b>${b}${c?`<small>${c}</small>`:''}</b></p>`;
   openSheet(`Your ${y}`,!T.length?'<p class="bno">Nothing was added that year.</p>':`<small class="ysm">${kept<0?'Spent more than came in':'You kept'}</small><b class="rcb ${kept<0?'neg':'pos'}">${money(Math.abs(kept))}</b>
-    <div class="gbars yb" role="img" aria-label="${ms.map((m,i)=>`${mName(m)}: ${money(mt[i].exp)} spent`).join(', ')}">${mt.map((x,i)=>`<span><i style="height:${x.exp/top*90}px"></i><small>${MN[i][0]}</small></span>`).join('')}</div><p class="note">Spent each month</p>
+    <div class="gbars yb" role="img" aria-label="${ms.map((m,i)=>`${mName(m)}: ${money(mt[i].exp)} spent`).join(', ')}">${mt.map((x,i)=>`<span><i style="height:${x.exp/top*90}px"></i><small>${(es?ESM:MN)[i][0].toUpperCase()}</small></span>`).join('')}</div><p class="note">Spent each month</p>
     ${r('Came in',money(inc))}${r('Spent',money(exp))}${cat[0]?r('Most went to',esc(cat[0][0]),money(cat[0][1])):''}${big?r('Biggest purchase',money(big.amount),esc(big.merchant||'Expense')+', '+dayTxt(big.date)):''}${most&&most.c>1?r('Most visited',esc(most.n),most.c+' times'):''}${best&&best[1].inc>best[1].exp?r('Best month',mName(best[0]).split(' ')[0],money(best[1].inc-best[1].exp)+' kept'):''}${sv>.004?r('Added to goals',money(sv)):''}`)
     ;const a=[y-1,y+1].filter(k=>yrs.has(k));if(a.length){$('sheet').querySelector('.sh').insertAdjacentHTML('beforeend',`<div class="glinks">${a.map(k=>`<button type="button" class="link" data-y="${k}">See ${k}</button>`).join('')}</div>`);$('sheet').querySelectorAll('[data-y]').forEach(b=>b.addEventListener('click',()=>yearSheet(+b.dataset.y)))}}
 /* ---------- net worth: what you have, minus what you owe. prefs.worth: {own: [{id, name, v}], past: {month: amount}} ---------- */
@@ -2607,7 +2608,7 @@ function answer(text){const q=' '+lowr(text).replace(/[’']/g,"'").replace(/[?!
   if(!S0&&has(/\b(what|where)\b.*\bmost\b|\bmost\b.*\b(on|money|go|went)\b/)){const by={};ex.forEach(x=>{const n=im[x.itemId]?.g.name||'Unlabeled';by[n]=(by[n]||0)+x.amount});const l=Object.entries(by).sort((a,b)=>b[1]-a[1]);return {a:`Most went to ${l[0][0]}: ${money(l[0][1])} ${t.t}.`}}
   return {a:`You spent ${tot(ex)}${on} ${t.t}.`,l:list(ex)}}
 function askSheet(){const im=itemMap(),lb=expG().flatMap(g=>g.items).filter(i=>!placeOf(i.id)&&!goalOf(i.id)).map(i=>[i.name,realTx().filter(t=>t.itemId===i.id).slice(-300).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0].toLowerCase()),ex=[`How much did I spend on ${lb[0]||'food'}?`,`Can I spend $50 on ${lb[1]||'eating out'}?`,'What was my biggest purchase?',owedList().length?'When will I be debt free?':'How much did I keep last month?'];
-  openSheet('Ask a question',`<form id="qf" class="qf" novalidate><input id="q-t" maxlength="140" enterkeyhint="search" autocomplete="off" aria-label="Your question" placeholder="How much did I spend on food?"><button class="btn g">Ask</button></form><div id="q-a" aria-live="polite"></div><div class="qx">${ex.map(x=>`<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`,()=>{const go=()=>{const v=$('q-t').value.trim();if(!v)return;const r=answer(v);$('q-a').innerHTML=r?`<p class="qa">${esc(r.a)}</p>${(r.l||[]).map(x=>`<div class="drow"><span>${esc(x.merchant||'Expense')}<small>${dayTxt(x.date)}${im[x.itemId]?' · '+esc(im[x.itemId].name):''}</small></span><b>${money(x.amount)}</b></div>`).join('')}`:'<p class="qa">I can answer questions about your spending, income, bills, goals and debts. Try one of these.</p>'};
+  openSheet('Ask a question',`<form id="qf" class="qf" novalidate><input id="q-t" maxlength="140" enterkeyhint="search" autocomplete="off" aria-label="Your question" placeholder="How much did I spend on food?"><button class="btn g">Ask</button></form><div id="q-a" aria-live="polite"></div><div class="qx">${ex.map(x=>`<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`,()=>{const go=()=>{const v=$('q-t').value.trim();if(!v)return;const r=answer(v)||es&&answer(esAsk(v));$('q-a').innerHTML=r?`<p class="qa">${esc(r.a)}</p>${(r.l||[]).map(x=>`<div class="drow"><span>${esc(x.merchant||'Expense')}<small>${dayTxt(x.date)}${im[x.itemId]?' · '+esc(im[x.itemId].name):''}</small></span><b>${money(x.amount)}</b></div>`).join('')}`:'<p class="qa">I can answer questions about your spending, income, bills, goals and debts. Try one of these.</p>'};
     $('qf').addEventListener('submit',e=>{e.preventDefault();$('q-t').blur();go()});$('sheet').querySelectorAll('.qx .chip').forEach(b=>b.addEventListener('click',()=>{$('q-t').value=b.textContent;go();$('ov').firstChild.scrollTop=0}))})}
 /* ---------- weekly check-in: two minutes, same day each week. prefs.week: {day: 0-6, done: date} ---------- */
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],weekP=()=>prefs().week;
@@ -2622,6 +2623,1138 @@ function weekSheet(){const td=todayKey(),cm=monthOf(td),w=weekP(),im=itemMap(),w
 const goalNext=()=>{const td=todayKey(),cm=monthOf(td),paid=txs().some(t=>t.type==='income'&&monthOf(t.date)===cm);return (paid||+td.slice(8)>=25)?goals().map(g=>({g,x:goalNow(g)})).filter(({g,x})=>!x.done&&x.each-x.inNow>.99).map(({g,x})=>({g,v:cents(x.each-x.inNow)}))[0]:null};
 const goalStrip=()=>{const n=goalNext();return n?todo(0,`${short(n.v)} for ${esc(goalName(n.g))}`,'Add it',`data-act="goalin" data-id="${esc(n.g.id)}"`):''};
 const insMore=()=>{const pm=addM(monthOf(todayKey()),-1),r=(a,t,v='')=>`<button type="button" class="mrow" data-act="${a}"><span>${t}</span>${v?`<em>${v}</em>`:''}${ICON.r}</button>`;return `<section class="imore">${active(pm)?r('recap',`${mName(pm).split(' ')[0]} in one minute`):''}${r('year',`Your ${todayKey().slice(0,4)}`)}${r('worth','Net worth',owns().length||goals().length||owedList().length?`${worth()<0?'−':''}${money(Math.abs(worth()))}`:'')}${r('ask','Ask a question')}</section>`};
+
+/* ---------- Spanish: what is on the screen is put into Spanish as it is drawn, so the rest of the app stays the same.
+   One line each: English|Spanish. # is a number or an amount, ~ a stretch of time, * anything (put into Spanish too, when it can be).
+   What someone typed is never changed, only how the app's own words look ---------- */
+const ES_T=`+ Add|+ Agregar
++ Add account|+ Agregar cuenta
++ Add another|+ Agregar otra
++ Add another income|+ Agregar otro ingreso
++ Add category|+ Categoría
++ Add debt|+ Agregar deuda
++ Add goal|+ Meta
++ Add income source|+ Agregar fuente de ingreso
++ Add subcategory|+ Agregar subcategoría
++ Add yearly cost|+ Agregar gasto anual
++ Income|+ Ingreso
++ Expense|+ Gasto
+− Expense|− Gasto
++ New|+ Nuevo
++ New label…|+ Nueva etiqueta…
++ New source…|+ Nueva fuente…
+/yr|/año
+#/mo|#/mes
+#/yr|#/año
+: start here|: empieza aquí
+A different amount|Otra cantidad
+A partner’s pay, a side job, child support, benefits or rent.|El sueldo de tu pareja, un trabajo extra, manutención, beneficios o renta.
+Account|Cuenta
+Account deleted|Cuenta eliminada
+Add|Agregar
+Add a note|Agrega una nota
+Add a payment|Agregar un pago
+Add a source|Agregar una fuente
+Add account|Agregar cuenta
+Edit account|Editar cuenta
+Add income|Agregar ingreso
+Add it|Agregarlo
+Add money|Agregar dinero
+Add photo|Agregar foto
+Add rule|Agregar regla
+Add transaction|Agregar movimiento
+Add what you owe|Agrega lo que debes
+Add your income first|Agrega primero tus ingresos
+Add your income to start|Agrega tus ingresos para empezar
+Add your interest rates below to see what they cost|Agrega tus tasas de interés abajo para ver cuánto cuestan
+Add your own|Agrega la tuya
+Add your own category|Agrega tu propia categoría
+Add your own to *|Agrega la tuya a *
+Add a subcategory to *|Agregar una subcategoría a *
+Add to *|Agregar a *
+Add #|Agregar #
+Added to goals|Agregado a metas
+Added *, #|Agregaste *, #
+Added # transactions|Agregaste # movimientos
+Added # categories|Agregaste # categorías
+Added *|Agregaste *
+All|Todo
+All *|Todo: *
+All categories|Todas las categorías
+All paid off.|Todo pagado.
+All your money is budgeted|Todo tu dinero tiene un plan
+All your money is budgeted, *.|Todo tu dinero tiene un plan, *.
+All your money is budgeted.|Todo tu dinero tiene un plan.
+Already in my Transactions|Ya está en mis Movimientos
+Already saved|Ya ahorrado
+Always *|Siempre *
+Amount|Cantidad
+Amount to move from *|Cantidad que pasas de *
+Anything else coming in?|¿Entra algo más?
+Ask|Preguntar
+Ask a question|Haz una pregunta
+At least # characters|Al menos # caracteres
+Back|Atrás
+Back on budget|De nuevo en el plan
+Back to all categories|Volver a todas las categorías
+Back to all months|Volver a todos los meses
+Bank account|Cuenta de banco
+Bank accounts|Cuentas de banco
+Bank connected. Getting your transactions…|Banco conectado. Trayendo tus movimientos…
+Beauty & self-care|Belleza y cuidado personal
+Best guess|Más probable
+Best month|Mejor mes
+Usual month|Mes normal
+Big purchase|Compra grande
+Biggest purchase|Compra más grande
+Biggest subcategories|Subcategorías más grandes
+Bills|Pagos
+Bills and subscriptions|Pagos y suscripciones
+Birthdays|Cumpleaños
+Books & music|Libros y música
+Budget|Presupuesto
+Budget my money|Repartir mi dinero
+Budget now|Repartir
+Bus & rides|Autobús y viajes
+Business|Negocio
+Came in|Entró
+Can I spend # on *?|¿Puedo gastar # en *?
+Cancel|Cancelar
+Car insurance|Seguro del auto
+Car payment|Pago del auto
+Car registration|Registro del auto
+Car registration, holidays, memberships. Set a little aside each month and the bill is already paid for.|Registro del auto, fiestas, membresías. Aparta un poco cada mes y el pago ya estará cubierto.
+Car repair|Reparación del auto
+Car repairs|Reparaciones del auto
+Card payment|Pago de tarjeta
+Categories|Categorías
+Categories reordered|Categorías reordenadas
+Change|Cambiar
+Change password|Cambiar contraseña
+Change photo|Cambiar foto
+Change your password|Cambia tu contraseña
+Changed *|Cambiaste *
+Charged twice?|¿Cobrado dos veces?
+* charged twice?|¿* cobró dos veces?
+* charged the same amount two times.|* cobró la misma cantidad dos veces.
+Charity|Caridad
+Charity & gifts|Caridad y regalos
+Check at least one.|Marca al menos una.
+Check for new transactions|Buscar movimientos nuevos
+Check it|Revisar
+Check that this is right, then save.|Revisa que esté bien y guarda.
+Check what you need. Tap the X on anything you don’t.|Marca lo que necesitas. Toca la X en lo que no.
+Check your email|Revisa tu correo
+Checking…|Revisando…
+Choose a label|Elige una etiqueta
+Choose a label for each part.|Elige una etiqueta para cada parte.
+Choose a label for this expense.|Elige una etiqueta para este gasto.
+Choose a source|Elige una fuente
+Close|Cerrar
+Clothing|Ropa
+Coffee|Café
+Coffee & snacks|Café y antojos
+Coming up|Próximos
+Compare|Comparar
+Compared to usual|Comparado con lo normal
+Compared to *|Comparado con *
+Complete my budget|Completar mi presupuesto
+Concerts & events|Conciertos y eventos
+Connect a bank|Conectar un banco
+Connect another bank|Conectar otro banco
+# connected|# conectado
+Continue anyway|Continuar así
+Cover it|Cubrirlo
+Cover *|Cubrir *
+Copy *'s plan into *|Copiar el plan de * a *
+Create a new account|Crear una cuenta nueva
+Credit card|Tarjeta de crédito
+* is now # every month|* ahora es # cada mes
+Current password|Contraseña actual
+Dark mode|Modo oscuro
+Date|Fecha
+Dates|Citas
+Debt|Deudas
+Debt deleted|Deuda eliminada
+Debt free by|Sin deudas en
+Debt free by *|Sin deudas en *
+Debt payment|Pago de deuda
+* · Debt payment|* · Pago de deuda
+· Debt payment|· Pago de deuda
+Counts under Debt, not *|Cuenta en Deudas, no en *
+Counts under *|Cuenta en *
+Count it|Contarlo
+Count all of it|Contar todo
+Delete|Eliminar
+Delete my account|Eliminar mi cuenta
+Delete your account?|¿Eliminar tu cuenta?
+Deleting…|Eliminando…
+Deleted *, #|Eliminaste *, #
+Deleted # transactions|Eliminaste # movimientos
+Deleted # categories|Eliminaste # categorías
+Deleted *|Eliminaste *
+* deleted|* eliminado
+Divide|Dividir
+Done|Listo
+Done *|Listo en *
+Down # from *|# menos que en *
+Up # from *|# más que en *
+Same as *|Igual que en *
+Download my data|Descargar mis datos
+Your spreadsheet is ready|Tu hoja de cálculo está lista
+Due in|Se paga en
+Due *|Vence el *
+Due * ·|Vence el * ·
+due today|vence hoy
+due tomorrow|vence mañana
+due *|vence el *
+* due today|* vence hoy
+* due tomorrow|* vence mañana
+* was due *|* venció el *
+* due *|* vence el *
+# bills due soon|# pagos vencen pronto
+due in the next # days|por pagar en los próximos # días
+# due|# por pagar
+Each month|Cada mes
+Each month to *|Cada mes a *
+Every month|Cada mes
+Eating out|Restaurantes
+Groceries|Comida de casa
+Edit|Editar
+Edit debt|Editar deuda
+Edit goal|Editar meta
+Edit transaction|Editar movimiento
+Edited # transactions|Editaste # movimientos
+Edited *|Editaste *
+Email|Correo
+Emergency fund|Fondo de emergencia
+Enter|Listo
+Equals|Igual
+Every category stayed on budget|Todas las categorías quedaron dentro del plan
+Every purchase is rounded up to the next dollar. You move the spare change to a goal in one tap.|Cada compra se redondea al siguiente dólar. Pasas el cambio a una meta con un toque.
+Everything else|Todo lo demás
+Everything else on *|Todo lo demás en *
+Everything has a label|Todo tiene etiqueta
+Everything is labeled|Todo tiene etiqueta
+Everything in * · last # months|Todo en * · últimos # meses
+* · last # months|* · últimos # meses
+Everything you buy on those days counts, except bills. You can take any purchase out.|Todo lo que compres esos días cuenta, menos los pagos fijos. Puedes quitar cualquier compra.
+Expected|Esperado
+Expenses|Gastos
+Expense|Gasto
+Fill in at least one.|Llena al menos una.
+Fill in both to start|Llena las dos para empezar
+Fill in income and budget|Llena ingresos y presupuesto
+Fill in your categories until this is #.|Llena tus categorías hasta que esto sea #.
+Fill in your income first|Llena primero tus ingresos
+First day|Primer día
+Last day|Último día
+First payment|Primer pago
+First one|El primero
+Flights|Vuelos
+Food|Comida
+For all of *, after taxes.|Para todo *, después de impuestos.
+For *, *.|De *, *.
+For *|Para *
+Forgot password?|¿Olvidaste tu contraseña?
+Forgot your password?|¿Olvidaste tu contraseña?
+From|De
+Fun|Diversión
+Fun money|Dinero para gustos
+Gas|Gasolina
+General|General
+Get started|Empezar
+Gifts|Regalos
+Giving|Dar
+Goal deleted|Meta eliminada
+Goal reached|Meta cumplida
+Goals|Metas
+Goals aren’t added on top, because that money is already in your accounts.|Las metas no se suman aparte, porque ese dinero ya está en tus cuentas.
+Goes in|Va en
+Gym|Gimnasio
+Hair|Cabello
+Half is #|La mitad es #
+Have|Tienes
+Hawaii|Hawái
+Health|Salud
+Health insurance|Seguro médico
+Life insurance|Seguro de vida
+Hide amounts|Ocultar cantidades
+Hide * purchases|Ocultar compras de *
+See * purchases|Ver compras de *
+Highest interest|Mayor interés
+Hold the two lines and slide.|Mantén las dos líneas y desliza.
+Hold the wheel and slide around the colors.|Mantén la rueda y desliza por los colores.
+Slide across the colors, or along the line.|Desliza por los colores o por la línea.
+Holidays|Fiestas
+Home repairs|Reparaciones de casa
+Hotel|Hotel
+Hotels|Hoteles
+Housing|Casa
+How much a year?|¿Cuánto al año?
+How much can you spend?|¿Cuánto puedes gastar?
+How much did I spend on *?|¿Cuánto gasté en *?
+How much did I keep last month?|¿Cuánto me quedó el mes pasado?
+How much do you need?|¿Cuánto necesitas?
+How much for each?|¿Cuánto para cada una?
+How much is it worth now?|¿Cuánto vale ahora?
+How much is left?|¿Cuánto falta?
+How much?|¿Cuánto?
+I already have an account|Ya tengo una cuenta
+Ideas|Ideas
+If it’s a mistake, ask the store or your bank for it back.|Si es un error, pide el reembolso a la tienda o a tu banco.
+If you spend it, add the purchase in Transactions too.|Si lo gastas, agrega también la compra en Movimientos.
+In a row right now|Seguidos hasta hoy
+In this order|En este orden
+Income|Ingresos
+Income planned from your lowest month|Ingresos planeados con tu mes más bajo
+Income so far|Ingresos hasta hoy
+Income sources|Fuentes de ingreso
+Income, *: #|Ingresos, *: #
+Insights|Análisis
+Insights view|Vista de análisis
+Inside *|Dentro de *
+Insurance|Seguros
+Interest rate for *|Tasa de interés de *
+Internet & phone|Internet y teléfono
+Phone & internet|Teléfono e internet
+Investing|Inversiones
+Is this a refund?|¿Es un reembolso?
+It went to your oldest debt first.|Fue primero a tu deuda más antigua.
+It went to your oldest debt.|Fue a tu deuda más antigua.
+It went to:|Fue a:
+It goes to * first.|Va primero a *.
+It comes off this purchase, so * gets the money back.|Se resta de esta compra, así que * recupera el dinero.
+Its own category|Su propia categoría
+Just now|Ahora mismo
+# min ago|hace # min
+* sent money back|* devolvió dinero
+Keep going|Seguir
+Keep me logged in|Mantener sesión abierta
+Keep my account|Conservar mi cuenta
+Kept|Te quedó
+Kept this month|Te quedó este mes
+Label|Etiqueta
+Label it|Etiquetarla
+Label them|Etiquetarlas
+Label: *|Etiqueta: *
+Source: *|Fuente: *
+Label purchases|Etiquetar compras
+Label rules|Reglas de etiquetas
+Label rules changed|Cambiaste las reglas
+Label taken off *|Quitaste la etiqueta de *
+Labeled # transactions|Etiquetaste # movimientos
+Labeled *|Etiquetado como *
+* labeled *|* con etiqueta *
+Least important|Menos importante
+Most important|Más importante
+Leave it|Dejarlo
+Left|Queda
+Left after bills|Queda después de los pagos
+Left from *|Queda de *
+Left to budget|Por repartir
+Left to pay|Por pagar
+Left to spend|Por gastar
+left to budget|por repartir
+left to spend|por gastar
+# left to budget|# por repartir
+# left to budget.|# por repartir.
+# left to spend|# por gastar
+# left|quedan #
+# left from *|quedan # de *
+Loading your budget…|Abriendo tu presupuesto…
+Still getting your budget…|Seguimos trayendo tu presupuesto…
+Loading…|Cargando…
+Log in|Entrar
+Log out|Cerrar sesión
+Looks right|Se ve bien
+Lower an amount to fit your income.|Baja una cantidad para ajustarte a tus ingresos.
+Lower it|Bajarlo
+Lower my budget|Bajar mi presupuesto
+Main category|Categoría principal
+Maintenance|Mantenimiento
+Make a new password|Crea una contraseña nueva
+Make a payoff plan|Hacer un plan de pago
+Make an account|Crea una cuenta
+Make my account|Crear mi cuenta
+Massage & spa|Masajes y spa
+Medical|Médico
+Menu|Menú
+Merchant|Comercio
+Minus|Menos
+Plus|Más
+Times|Por
+Point|Punto
+Money left to budget|Queda dinero por repartir
+Money not budgeted yet|Dinero sin repartir
+Month|Mes
+Year|Año
+Monthly budget for *|Presupuesto mensual de *
+Monthly *|* al mes
+Most visited|Más visitado
+Most went to|Lo que más gastaste
+Move|Mover
+Move it|Moverlo
+Move #|Mover #
+Move *. Use the up and down arrow keys|Mover *. Usa las flechas arriba y abajo
+Movies|Cine
+Movies & shows|Cine y series
+My income changes each month|Mis ingresos cambian cada mes
+Nails|Uñas
+Name|Nombre
+Needs|Necesidades
+Needs a label|Sin etiqueta
+Needs you to log in again|Necesita que entres de nuevo
+Needs: lower these last|Necesidades: bájalas al final
+Net worth|Patrimonio
+Net worth changed|Cambió tu patrimonio
+Never|Nunca
+New car|Auto nuevo
+New category|Nueva categoría
+New debt|Nueva deuda
+New goal|Nueva meta
+New label|Nueva etiqueta
+New password|Contraseña nueva
+New source|Nueva fuente
+New subcategory in *|Nueva subcategoría en *
+New transactions stop coming in.|Ya no entrarán movimientos nuevos.
+Next|Siguiente
+Next month|Mes siguiente
+Next: *|Sigue: *
+Previous month|Mes anterior
+Nice|Muy bien
+No account with that email.|No hay cuenta con ese correo.
+No bills|Sin pagos
+No connection. Nothing was deleted.|Sin conexión. No se eliminó nada.
+No connection. Try again.|Sin conexión. Inténtalo de nuevo.
+No connection. Check your internet and open the app again.|Sin conexión. Revisa tu internet y abre la app de nuevo.
+No date|Sin fecha
+No income data|Sin ingresos
+No monthly amount|Sin cantidad mensual
+No spending data|Sin gastos
+There is no income data for the selected timeframe.|No hay ingresos en ese periodo.
+There is no spending data for the selected timeframe.|No hay gastos en ese periodo.
+No subscriptions found yet.|Todavía no hay suscripciones.
+No transactions yet|Todavía no hay movimientos
+No, both are right|No, las dos están bien
+No, it’s income|No, es un ingreso
+No-spend days|Días sin gastar
+Nobody owes you anything|Nadie te debe nada
+None|Ninguno
+Not added yet|Sin agregar
+Not filled in yet|Sin llenar
+Not set|Sin poner
+Not sorted yet|Sin ordenar
+Not planned|Sin plan
+Not *? Pick another label|¿No es *? Elige otra etiqueta
+Note|Nota
+Nothing|Nada
+Nothing has gone over.|Nada se pasó.
+Nothing logged here this month.|Nada aquí este mes.
+Nothing matches|Sin resultados
+Nothing owed|No debes nada
+Nothing spent yet this month. This is your plan.|Nada gastado este mes. Este es tu plan.
+Nothing spent.|Nada gastado.
+Nothing was added that year.|No agregaste nada ese año.
+Number pad|Teclado de números
+Old|Anterior
+On|Activo
+On budget|En el plan
+One more step|Un paso más
+One removed|Quitaste una
+Only the amount you plan will count|Solo contará lo que planeas
+Opening…|Abriendo…
+Optional|Opcional
+Optional. Adds purchases for you|Opcional. Agrega las compras por ti
+Other income|Otros ingresos
+Other loan|Otro préstamo
+Other savings|Otros ahorros
+Over budget|Te pasaste
+Over budget!|¡Te pasaste!
+Over budget. Fix *|Te pasaste. Arreglar *
+over budget|de más
+overspent|de más
+# overspent|# de más
+Over your income|Más que tus ingresos
+Over by|Te pasaste por
+Overspent|Te pasaste
+Overspent: start here|Te pasaste: empieza aquí
+Owe|Debes
+Owe money?|¿Debes dinero?
+Paid|Pagado
+Paid off|Pagada
+Paid off by|Pagada en
+* is paid off|* está pagada
+Parking|Estacionamiento
+Password|Contraseña
+Password changed|Contraseña cambiada
+Past # Months|# meses
+Pay|Pagar
+Pay it down|Bajarla
+Pay off * (# left)|Pagar * (faltan #)
+* (# left)|* (faltan #)
+Paycheck|Sueldo
+Paycheck plan|Plan por sueldo
+Payment due each month on the|Pago de cada mes el día
+Payment removed|Pago quitado
+Payments go to your highest interest first|Los pagos van primero al mayor interés
+Payments you made stay in Transactions.|Los pagos que hiciste se quedan en Movimientos.
+Payments you make at * show up on their own.|Los pagos que haces a * aparecen solos.
+Payoff plan|Plan de pago
+Payoff plan changed|Cambió el plan de pago
+Pays off *|Termina de pagar *
+Personal|Personal
+Pets|Mascotas
+Pets, kids, school|Mascotas, hijos, escuela
+Photo added|Foto agregada
+Photo removed|Foto quitada
+Photo of a receipt|Foto de un recibo
+Take it again|Tomarla de nuevo
+Reading…|Leyendo…
+Getting ready. This takes longer the first time…|Preparando. La primera vez tarda más…
+Couldn’t get the reader. Check your connection.|No se pudo abrir el lector. Revisa tu conexión.
+Couldn’t read the total. Try a flat, bright photo, or type it in.|No se pudo leer el total. Prueba una foto plana y con luz, o escríbelo.
+Pick a store and a label. New purchases there get labeled for you.|Elige una tienda y una etiqueta. Las compras nuevas ahí se etiquetan solas.
+Pick what you spend on. The most important things come first.|Elige en qué gastas. Lo más importante va primero.
+Pick when you need it, or choose No date.|Elige cuándo lo necesitas, o Sin fecha.
+Plan from the lowest one and every month works. Anything extra is yours to budget when it comes in.|Planea con el más bajo y todos los meses alcanzan. Lo extra lo repartes cuando llegue.
+Plan from #|Planear con #
+Planned|Planeado
+Planned for *|Planeado para *
+Planned more than your income|Planeaste más que tus ingresos
+Power & water|Luz y agua
+Practice only.|Solo práctica.
+Previous Year|Año anterior
+Quick wins that keep you going.|Logros rápidos que te animan.
+Ready for *|Listo para *
+Received|Recibido
+Recent changes|Cambios recientes
+Remind me every|Recordarme cada
+Remove|Quitar
+Remove and delete its transactions|Quitar y eliminar sus movimientos
+Remove photo|Quitar foto
+Remove sample data|Quitar datos de ejemplo
+Remove the # payment|Quitar el pago de #
+Remove this income|Quitar este ingreso
+Remove, keep its transactions|Quitar, conservar sus movimientos
+Remove *|Quitar *
+* removed|* quitado
+* removed from bills|* ya no está en tus pagos
+* is not a bill|* no es un pago fijo
+Removing…|Quitando…
+Rename|Cambiar nombre
+Renamed * to *|Cambiaste * a *
+Rent|Renta
+Rent / mortgage|Renta o hipoteca
+Rent or mortgage|Renta o hipoteca
+Reorder|Ordenar
+Repeat|Repetir
+Repeat monthly|Repetir cada mes
+Repeat * every month|Repetir * cada mes
+Repeat *|Repetir *
+Repeats|Se repite
+* repeats every month|* se repite cada mes
+Repeating amounts changed|Cambiaron las cantidades que se repiten
+Reset password|Restablecer contraseña
+Restaurants|Restaurantes
+Roll over|Pasar al siguiente mes
+Roll over changed|Cambió lo que pasa al siguiente mes
+Sales|Ventas
+Sales, side hustle, business…|Ventas, trabajo extra, negocio…
+Save|Guardar
+Save and log in|Guardar y entrar
+Save changes|Guardar cambios
+Save it|Ahorrarlo
+Save it for|Ahorrar para
+Save password|Guardar contraseña
+Save your spare change|Ahorra el cambio de tus compras
+Saved so far|Ahorrado hasta hoy
+# saved so far|# ahorrado hasta hoy
+Saves # in interest over smallest first.|Ahorra # en intereses frente a la más pequeña primero.
+Savings|Ahorros
+Savings account|Cuenta de ahorros
+Savings and giving: next|Ahorros y dar: después
+Search merchant, label or note|Busca comercio, etiqueta o nota
+Search transactions|Buscar movimientos
+See income by month|Ver ingresos por mes
+See it|Ver
+See less|Ver menos
+See more|Ver más
+See|Ver
+less|menos
+more|más
+See spending|Ver gastos
+*. See spending|*. Ver gastos
+See *’s summary|Ver el resumen de *
+See *|Ver *
+Set aside|Aparta
+set aside so far|apartado hasta hoy
+a month until *, then #.|al mes hasta *, luego #.
+a month until *.|al mes hasta *.
+Set up your budget|Prepara tu presupuesto
+Share with a partner|Compartir con tu pareja
+You both see and change the same budget. Each of you keeps your own login.|Los dos ven y cambian el mismo presupuesto. Cada uno entra con su propia cuenta.
+Invite my partner|Invitar a mi pareja
+I have a code|Tengo un código
+Works once, for one day|Sirve una vez, por un día
+Your partner makes an account at *|Tu pareja crea una cuenta en *
+They open the menu and tap Share with a partner|Abre el menú y toca Compartir con tu pareja
+They tap I have a code and type this|Toca Tengo un código y escribe este
+Send it|Enviarlo
+Copy it|Copiarlo
+Copied|Copiado
+Code from your partner|Código de tu pareja
+Join|Unirme
+You’ll use your partner’s budget. Your own is kept, and comes back if you stop sharing.|Usarás el presupuesto de tu pareja. El tuyo se guarda y vuelve si dejan de compartir.
+Type the whole code.|Escribe el código completo.
+That code isn’t right, or it’s too old. Ask for a new one.|Ese código no es correcto o ya venció. Pide uno nuevo.
+Too many tries. Try again in an hour.|Demasiados intentos. Prueba en una hora.
+sees and changes this budget with you|ve y cambia este presupuesto contigo
+shares this budget with you|comparte este presupuesto contigo
+They keep their own login. If you stop, they lose access right away and your budget stays with you.|Tiene su propia cuenta. Si dejas de compartir, pierde el acceso al instante y el presupuesto se queda contigo.
+If you leave, you go back to your own budget.|Si sales, vuelves a tu propio presupuesto.
+Stop sharing|Dejar de compartir
+Leave this budget|Salir de este presupuesto
+Tap again to stop sharing|Toca otra vez para dejar de compartir
+Tap again to leave|Toca otra vez para salir
+Sharing stopped|Ya no compartes
+You’re back in your own budget|Volviste a tu presupuesto
+You’re sharing a budget now|Ya comparten un presupuesto
+Sharing stopped. This is your own budget|Ya no comparten. Este es tu presupuesto
+Shopping|Compras
+Show|Mostrar
+Show password|Mostrar contraseña
+Side hustle|Trabajo extra
+Side work|Trabajo extra
+Side job, child support, rent…|Trabajo extra, manutención, renta…
+Skincare & makeup|Piel y maquillaje
+Skip|Omitir
+Smallest first|La más pequeña primero
+Snacks|Antojos
+So only you can open your budget.|Para que solo tú puedas abrir tu presupuesto.
+Someone owes me|Alguien me debe
+Something missing?|¿Falta algo?
+Something went wrong. Try again.|Algo salió mal. Inténtalo de nuevo.
+Source|Fuente
+Spare change|Cambio de compras
+# in spare change|# en cambio de compras
+Spending|Gastos
+Spent|Gastado
+Spent each month|Gastado cada mes
+Spent more than came in|Gastaste más de lo que entró
+Spent this month|Gastado este mes
+Split into #|Dividido en #
+Split it|Dividirla
+Split purchase|Dividir compra
+Split *|Dividiste *
+Start|Empezar
+Start my budget|Empezar mi presupuesto
+Start your budget|Empieza tu presupuesto
+Still owed|Aún debes
+Still to cut|Falta bajar
+Store|Tienda
+Streaming|Streaming
+Student loan|Préstamo estudiantil
+Subcategories|Subcategorías
+Subcategory name|Nombre de la subcategoría
+Subscriptions|Suscripciones
+Take from * (# saved)|Sacar de * (# ahorrado)
+Take it from|Tomarlo de
+Take money out|Sacar dinero
+Take out|Sacar
+Tap a month to see its total and transactions.|Toca un mes para ver su total y sus movimientos.
+Tap again to delete|Toca otra vez para eliminar
+Tap each box and fill it in.|Toca cada cuadro y llénalo.
+Tap one to cover it|Toca una para cubrirla
+Tap to say what it was for|Toca para decir para qué fue
+Tap what you need|Toca lo que necesitas
+Taxes|Impuestos
+That email already has an account.|Ese correo ya tiene una cuenta.
+That email or password isn’t right.|El correo o la contraseña no es correcto.
+That is # more than you paid.|Eso es # más de lo que pagaste.
+That link has expired. Ask for a new one.|Ese enlace venció. Pide uno nuevo.
+That picture didn’t work. Try another.|Esa foto no funcionó. Prueba otra.
+That’s everything|Eso es todo
+This Month|Este mes
+This month|Este mes
+this month|este mes
+# this month|# este mes
+Year to Date|En lo que va del año
+This also shows in your Spending.|También aparece en tus Gastos.
+This connects to pretend banks. Don’t type your real bank login.|Esto conecta bancos de mentira. No escribas tu acceso real del banco.
+This deletes your account and your whole budget for good. It can’t be undone.|Esto elimina tu cuenta y todo tu presupuesto para siempre. No se puede deshacer.
+This isn’t in your budget, because you didn’t plan it.|Esto no está en tu presupuesto, porque no lo planeaste.
+This removes * and everything inside it.|Esto quita * y todo lo que tiene dentro.
+This stops tracking what you owe there.|Ya no se seguirá lo que debes ahí.
+This stops tracking what you owe there. # payments will need a new label.|Ya no se seguirá lo que debes ahí. # pagos necesitarán otra etiqueta.
+This is a test version with made-up numbers. *|Esta es una versión de prueba con números inventados. *
+Nothing is saved.|No se guarda nada.
+This is a practice copy. *|Esta es una copia de práctica. *
+This was for|Esto fue para
+Time for your weekly check-in|Hora de tu revisión semanal
+Time range|Periodo
+Times over budget|Veces que te pasaste
+Tips|Propinas
+Tithing|Diezmo
+Title|Título
+To do|Pendiente
+To see your new budget, make an account|Para ver tu presupuesto nuevo, crea una cuenta
+Today|Hoy
+Yesterday|Ayer
+Total Spent|Total gastado
+Total expenses|Gastos totales
+Total income|Ingresos totales
+Total #|Total #
+Toys|Juguetes
+Transaction deleted|Movimiento eliminado
+Transactions|Movimientos
+Transactions changed|Movimientos cambiados
+Transportation|Transporte
+Trash|Basura
+Travel|Viajes
+Trends|Historial
+Trip|Viaje
+Trips|Viajes
+Trip or holiday|Viaje o fiesta
+Trips and holidays|Viajes y fiestas
+Try again|Intentar de nuevo
+Try another word.|Prueba otra palabra.
+Turn off|Apagar
+Type|Tipo
+Type a name|Escribe un nombre
+Type a name.|Escribe un nombre.
+Give it a name.|Ponle un nombre.
+Type an amount for at least one category.|Escribe una cantidad para al menos una categoría.
+Type an amount for each part.|Escribe una cantidad para cada parte.
+Type an amount.|Escribe una cantidad.
+Type how much you can spend.|Escribe cuánto puedes gastar.
+Type how much it costs.|Escribe cuánto cuesta.
+Type how much to save each month.|Escribe cuánto ahorrar cada mes.
+Type how much you need.|Escribe cuánto necesitas.
+Type how much.|Escribe cuánto.
+Type the amount.|Escribe la cantidad.
+Type what it is.|Escribe qué es.
+Type what it was for.|Escribe para qué fue.
+Type what you expect to earn below|Escribe abajo lo que esperas ganar
+Type what you’re saving for.|Escribe para qué ahorras.
+Type who owes you.|Escribe quién te debe.
+Type your current password.|Escribe tu contraseña actual.
+Type your email to reset it.|Escribe tu correo para restablecerla.
+Type your email.|Escribe tu correo.
+Type your password.|Escribe tu contraseña.
+Type your source of income.|Escribe tu fuente de ingreso.
+The last day comes before the first.|El último día es antes del primero.
+The purchase was #.|La compra fue de #.
+The parts add up to more than #.|Las partes suman más de #.
+Undo|Deshacer
+Undo last change|Deshacer el último cambio
+Undo: *|Deshacer: *
+Undone|Deshecho
+Changes you make show up here, and you can undo any of them.|Tus cambios aparecen aquí y puedes deshacer cualquiera.
+Unlabeled|Sin etiqueta
+Unlabeled purchases put you over|Las compras sin etiqueta te pasan del plan
+Until *|Hasta el *
+Use at least # characters.|Usa al menos # caracteres.
+Use the buttons above to add a purchase or a paycheck.|Usa los botones de arriba para agregar una compra o un sueldo.
+Use this plan|Usar este plan
+Used lately|Usadas hace poco
+Utilities|Servicios
+Vacation|Vacaciones
+Vacation spending|Gastos de vacaciones
+View|Vista
+Wants|Gustos
+Wants: fill these last|Gustos: llénalos al final
+Weekly check-in|Revisión semanal
+Welcome back|Hola de nuevo
+Welcome back, *|Hola de nuevo, *
+Welcome to|Te damos la bienvenida a
+Welcome to Budget Buddy|Te damos la bienvenida a Budget Buddy
+What are you saving for?|¿Para qué ahorras?
+What comes in|Lo que entra
+What did you pay off?|¿Qué pagaste?
+What do you want in your budget?|¿Qué quieres en tu presupuesto?
+What for?|¿De qué?
+What if I pay more each month?|¿Y si pago más cada mes?
+What is it?|¿Qué es?
+What is your expected income for the current month?|¿Cuánto esperas ganar este mes?
+What it’s for|Para qué es
+What other source of income do you want to budget?|¿Qué otra fuente de ingreso quieres agregar?
+What source of income do you want to budget?|¿Qué fuente de ingreso quieres agregar?
+What was it for?|¿Para qué fue?
+What was my biggest purchase?|¿Cuál fue mi compra más grande?
+What’s left moves to next month|Lo que queda pasa al mes siguiente
+When do you need it?|¿Cuándo lo necesitas?
+When income changes|Cuando los ingresos cambian
+When will I be debt free?|¿Cuándo terminaré mis deudas?
+Where do you owe it?|¿A quién le debes?
+Where you want it to go|A dónde quieres que vaya
+Where * is heading|A dónde va *
+Which debt first|Qué deuda primero
+Who owes me|Quién me debe
+Who paid you|Quién te pagó
+Who?|¿Quién?
+Work supplies|Cosas del trabajo
+Yearly|Anuales
+Yearly cost|Gasto anual
+Yearly costs|Gastos anuales
+Yes|Sí
+Yes, label * as *|Sí, etiquetar * como *
+Yes, it’s a refund|Sí, es un reembolso
+Yes, remove one|Sí, quitar una
+You already added|Ya agregaste
+You already added that one. Give it another name.|Ya agregaste esa. Ponle otro nombre.
+You already have a goal for *.|Ya tienes una meta para *.
+* is already in your budget.|* ya está en tu presupuesto.
+* is already in your budget. Try another name.|* ya está en tu presupuesto. Prueba otro nombre.
+* is already a goal or a debt. Try another name.|* ya es una meta o una deuda. Prueba otro nombre.
+* is the main category. Try another name.|* es la categoría principal. Prueba otro nombre.
+* is the main category. Give the subcategory another name.|* es la categoría principal. Ponle otro nombre a la subcategoría.
+You already paid #|Ya pagaste #
+You can also fill these in later.|También puedes llenarlas después.
+You have # left to pay.|Te faltan # por pagar.
+You have # saved.|Tienes # ahorrado.
+You kept|Te quedó
+You log in on Plaid’s secure page. We never see your bank password. Purchases show up once your bank confirms them.|Entras en la página segura de Plaid. Nunca vemos tu contraseña del banco. Las compras aparecen cuando tu banco las confirma.
+You only owe #.|Solo debes #.
+You paid your card|Pagaste tu tarjeta
+You paid your card #|Pagaste # a tu tarjeta
+You planned # more than your income|Planeaste # más que tus ingresos
+You still have|Todavía tienes
+Your budget|Tu presupuesto
+Your budget counts # of it.|Tu presupuesto cuenta # de eso.
+Your budget isn’t finished|Tu presupuesto no está terminado
+Your category|Tu categoría
+Your current password isn’t right.|Tu contraseña actual no es correcta.
+Your email is confirmed. Log in.|Tu correo está confirmado. Entra.
+Your line starts with your second month.|Tu línea empieza con tu segundo mes.
+Your lowest month was *|Tu mes más bajo fue *
+Your name|Tu nombre
+Your own subcategory|Tu propia subcategoría
+Your purchases and budget stay as they are.|Tus compras y tu presupuesto quedan igual.
+Your question|Tu pregunta
+Your savings add up here every month and never reset.|Tus ahorros se suman aquí cada mes y nunca se reinician.
+Your #|Tu #
+Your * money is now in *|El dinero de * ahora está en *
+Yours|Tuyas
+You’ll connect it after you make your account|La conectarás después de crear tu cuenta
+You’ll get there in|Llegas en
+You’re back on budget.|Volviste al plan.
+You’re back on budget, *.|Volviste al plan, *.
+* is back on budget.|* volvió al plan.
+* is exactly on budget this month.|* está justo en el plan este mes.
+You’re debt free|No tienes deudas
+You’re offline. Your changes will save when you’re back.|Sin conexión. Tus cambios se guardarán cuando vuelvas.
+Could not save a change. Trying again.|No se pudo guardar un cambio. Intentando de nuevo.
+Could not save a change. Check your connection.|No se pudo guardar un cambio. Revisa tu conexión.
+You’ve cut # of #|Bajaste # de #
+a year on subscriptions|al año en suscripciones
+came back from * on *|volvió de * el *
+e.g. Pet food|ej. Comida de mascota
+for everything else.|para todo lo demás.
+in your spending.|en tus gastos.
+income so far|ingresos hasta hoy
+left to budget. Do you want to complete the rest, or continue anyway?|por repartir. ¿Quieres completar el resto o continuar así?
+monthly average|promedio mensual
+of #|de #
+of # expected|de # esperado
+of # · done by *|de # · listo en *
+of # · goal reached|de # · meta cumplida
+# of #|# de #
+# of # paid|# de # pagado
+spent by the end of the month|gastado al final del mes
+spent in the last 7 days|gastado en los últimos 7 días
+spent in the last # days, # more than the # before|gastado en los últimos # días, # más que los # anteriores
+spent in the last # days, # less than the # before|gastado en los últimos # días, # menos que los # anteriores
+to get back|por recuperar
+up #|subió #
+what you have, minus what you owe|lo que tienes, menos lo que debes
+you didn’t spend. Where should it go?|que no gastaste. ¿A dónde va?
+* paycheck|Sueldo del *
+* to *|* a *
+* in one minute|* en un minuto
+* so far|* hasta hoy
+*: # received|*: # recibido
+*: # spent|*: # gastado
+# (avg)|# (prom.)
+# (avg Income)|# (prom. ingresos)
+# (avg Spent)|# (prom. gastos)
+# a month|# al mes
+# a month ·|# al mes ·
+# a month in interest|# al mes en intereses
+# above|# más
+# below|# menos
+# are over budget|# se pasaron
+* is over budget|* se pasó
+Nothing is over budget|Nada se pasó
+No bills in the next 7 days|Sin pagos en los próximos 7 días
+# bill in the next # days|# pago en los próximos # días
+# bills in the next # days|# pagos en los próximos # días
+# categories over budget|# categorías se pasaron
+# categories went over budget|# categorías se pasaron
+# category went over budget|# categoría se pasó
+# more categories are still over.|# categorías más siguen pasadas.
+# more category is still over.|# categoría más sigue pasada.
+# closer to zero. Nice work.|# más cerca de cero. Bien hecho.
+# from before|# de antes
+# in interest until then|# en intereses hasta entonces
+# in * · # a month|# en * · # al mes
+# in *|# en *
+# in # categories|# en # categorías
+# in # category|# en # categoría
+# month sooner, and # less interest|# mes antes, y # menos de interés
+# months sooner, and # less interest|# meses antes, y # menos de interés
+# month sooner|# mes antes
+# months sooner|# meses antes
+# months late|# meses tarde
+# month late|# mes tarde
+, # months late.|, # meses tarde.
+, # month late.|, # mes tarde.
+of # · done by *, # months late|de # · listo en *, # meses tarde
+# more than *|# más que *
+# less than *|# menos que *
+# more|# más
+# less|# menos
+# more to go|faltan #
+# need a label|# sin etiqueta
+# needs a label|# sin etiqueta
+# purchases need a label|# compras sin etiqueta
+# purchase needs a label|# compra sin etiqueta
+# no-spend days this month|# días sin gastar este mes
+# no-spend day this month|# día sin gastar este mes
+# in a row right now|# seguidos hasta hoy
+# of # spent · # a day|# de # gastado · # al día
+# of # spent|# de # gastado
+# kept|quedó #
+# over|# de más
+* is # over|* se pasó por #
+# over your income|# más que tus ingresos
+# over your plan|# más que tu plan
+# under your plan|# menos que tu plan
+# owed|debes #
+# owed, starts *|debes #, empieza en *
+# paid|# pagado
+# paid off|# pagado
+#% paid off. Nice work.|#% pagado. Bien hecho.
+#% paid off. Nice work, *.|#% pagado. Bien hecho, *.
+#% of spending|#% de los gastos
+# planned of #|# planeado de #
+# put back|# de vuelta
+# spent|# gastado
+# spent of #|# gastado de #
+# taken out|# sacado
+# added to *|# agregado a *
+# came off *|# menos en *
+# for *|# para *
+# time|# vez
+# times|# veces
+# total|# total
+# transaction added|# movimiento agregado
+# transactions added|# movimientos agregados
+# transaction updated|# movimiento actualizado
+# transactions updated|# movimientos actualizados
+# you’ll never owe again.|# que ya no deberás.
+# · gone *|# · termina en *
+# · gone * ·|# · termina en * ·
+# · # in|# · # entró
+# · # out|# · # salió
+# · # total|# · # total
+left on *|falta en *
+saved up so far for *|ahorrado hasta hoy para *
+* is fully saved. You did it!|¡Completaste *! ¡Lo lograste!
+* is #% there!|¡* va al #%!
+Halfway to *!|¡Vas a la mitad de *!
+* is in your budget|* ya está en tu presupuesto
+* added to *|* agregado a *
+* is always *|* siempre es *
+* paid you back|* te pagó
+* paid back|* te pagó
+*: # to #|*: de # a #
+* budget changed|Cambió el presupuesto de *
+Everything is budgeted|Todo repartido
+No purchases on those days yet.|Todavía no hay compras en esos días.
+Once two paychecks from the same place are in your Transactions, this shows which bills each one covers.|Cuando haya dos sueldos del mismo lugar en tus Movimientos, aquí verás qué pagos cubre cada uno.
+I can answer questions about your spending, income, bills, goals and debts. Try one of these.|Puedo responder sobre tus gastos, ingresos, pagos, metas y deudas. Prueba una de estas.
+You spent # on * ~.|Gastaste # en * ~.
+You spent # at * ~.|Gastaste # en * ~.
+You spent # this month.|Gastaste # este mes.
+You spent # last month.|Gastaste # el mes pasado.
+You spent # ~.|Gastaste # ~.
+You kept # ~.|Te quedó # ~.
+You spent # more than you made ~.|Gastaste # más de lo que ganaste ~.
+# came in ~.|Entró # ~.
+Nothing came in ~.|No entró nada ~.
+Nothing on * ~.|Nada en * ~.
+Nothing at * ~.|Nada en * ~.
+# at * on *.|# en * el *.
+Most went to *: # ~.|Lo que más gastaste: *, # ~.
+# times on * ~, # in all.|# veces en * ~, # en total.
+# times at * ~, # in all.|# veces en * ~, # en total.
+# time on * ~, # in all.|# vez en * ~, # en total.
+# time at * ~, # in all.|# vez en * ~, # en total.
+# times ~, # in all.|# veces ~, # en total.
+About # a month on *.|Unos # al mes en *.
+About # a month at *.|Unos # al mes en *.
+About # a month.|Unos # al mes.
+Yes. You have # left for *, so you’d still have #.|Sí. Te quedan # para *, así que aún tendrías #.
+Yes. You have # left in your budget, so you’d still have #.|Sí. Te quedan # en tu presupuesto, así que aún tendrías #.
+Not quite. You have # left for *.|No alcanza. Te quedan # para *.
+Not quite. You have # left in your budget.|No alcanza. Te quedan # en tu presupuesto.
+No. * is already over by #.|No. * ya se pasó por #.
+No. You’re already over by #.|No. Ya te pasaste por #.
+You have # left for * this month.|Te quedan # para * este mes.
+You have # left in your budget this month.|Te quedan # en tu presupuesto este mes.
+* is over by # this month.|* se pasó por # este mes.
+You’re over by # this month.|Te pasaste por # este mes.
+You’ll be debt free by *.|Terminarás tus deudas en *.
+Not with the monthly amounts you have now. Try the Payoff plan in the menu.|Con lo que pagas cada mes, no. Prueba el Plan de pago en el menú.
+You have no debts here.|No tienes deudas aquí.
+You owe #.|Debes #.
+Your net worth is #.|Tu patrimonio es #.
+Nobody owes you anything.|Nadie te debe nada.
+# saved in your goals.|# ahorrado en tus metas.
+You don’t have any goals yet.|Todavía no tienes metas.
+# of # saved for *. You’ll get there in *.|# de # ahorrado para *. Llegas en *.
+# of # saved for *. You did it!|# de # ahorrado para *. ¡Lo lograste!
+# of # saved for *.|# de # ahorrado para *.
+# bills in the next 30 days, #. Next: *, *.|# pagos en los próximos 30 días, #. Sigue: *, *.
+# bill in the next 30 days, #. Next: *, *.|# pago en los próximos 30 días, #. Sigue: *, *.
+No bills in the next 30 days.|Sin pagos en los próximos 30 días.
+There isn’t a finished month to look at yet.|Todavía no hay un mes terminado.
+last month|el mes pasado
+this year|este año
+last year|el año pasado
+this week|esta semana
+last week|la semana pasada
+today|hoy
+yesterday|ayer
+so far|hasta hoy
+in *|en *
+in the last # days|en los últimos # días
+in the last # months|en los últimos # meses
+in the last # weeks|en las últimas # semanas
+Tap the link in your email first.|Primero toca el enlace en tu correo.
+Pick a stronger password.|Elige una contraseña más fuerte.
+Pick a password you haven’t used before.|Elige una contraseña que no hayas usado.
+That password is too easy to guess. Try another.|Esa contraseña es muy fácil de adivinar. Prueba otra.
+That password is too long.|Esa contraseña es muy larga.
+That email doesn’t look right.|Ese correo no se ve bien.
+We can’t send email to that address yet.|Todavía no podemos enviar correos a esa dirección.
+New accounts are closed right now.|Las cuentas nuevas están cerradas por ahora.
+Too many tries. Wait a bit and try again.|Demasiados intentos. Espera un poco e inténtalo de nuevo.
+Too many tries. Try again tomorrow.|Demasiados intentos. Prueba mañana.
+You can connect up to 5 banks.|Puedes conectar hasta 5 bancos.
+Log in again first.|Primero entra de nuevo.
+That bank is already connected|Ese banco ya está conectado
+Your transactions will show up soon|Tus movimientos aparecerán pronto
+If * has an account, we sent a link to reset the password. Check your spam folder too.|Si * tiene una cuenta, enviamos un enlace para restablecer la contraseña. Revisa también el correo no deseado.
+Tap the link we sent to *. Check your spam folder too. Then log in here. Already have an account with that email? Just log in.|Toca el enlace que enviamos a *. Revisa también el correo no deseado. Luego entra aquí. ¿Ya tienes una cuenta con ese correo? Solo entra.
+*?|¿*?
+Edit title: *|Editar título: *
+Edit note: *|Editar nota: *
+Edit *|Editar *
+. It’s already in your Transactions, so only what you plan in your budget counts again.|. Ya está en tus Movimientos, así que solo cuenta otra vez lo que planeas en tu presupuesto.
+. Payments count as|. Los pagos cuentan como
+Kids|Hijos
+Repairs|Reparaciones
+Lunches|Almuerzos
+Daycare|Guardería
+College|Universidad
+Light gray|Gris claro
+Dark gray|Gris oscuro
+Mint green|Verde menta
+Nothing in here yet.|Todavía no hay nada aquí.
+My debt|Mi deuda
+Other debt|Otra deuda
+You only owe # on *.|Solo debes # en *.
+It’s already in your Transactions, so only what you plan in your budget counts again.|Ya está en tus Movimientos, así que solo cuenta otra vez lo que planeas en tu presupuesto.
+Payments count as|Los pagos cuentan como
+Choose a label.|Elige una etiqueta.
+Type where you owe it.|Escribe a quién le debes.
+Pick a month that hasn’t passed yet.|Elige un mes que no haya pasado.
+No subcategories here|No hay subcategorías aquí
+No data|Sin datos
+There is no income or spending data for the selected timeframe.|No hay ingresos ni gastos en ese periodo.
+Pick my own number|Elegir mi propio número
+How many|Cuántas veces
+How often|Cada cuánto
+Doesn’t repeat|No se repite
+Delete just this one|Eliminar solo este
+Delete and stop repeating|Eliminar y dejar de repetir
+Enter an amount.|Escribe una cantidad.
+Pick a date.|Elige una fecha.
+Enter who paid you.|Escribe quién te pagó.
+Enter who you paid.|Escribe a quién le pagaste.
+Choose which income source this came from.|Elige de qué fuente de ingreso vino.
+Name the new label.|Ponle nombre a la nueva etiqueta.
+You already have *.|Ya tienes *.
+You’re back on budget|Volviste al plan
+Nothing else has money left this month.|A nada más le queda dinero este mes.
+That label only has # left.|A esa etiqueta solo le quedan #.
+Everything in|Todo en
+Type the store’s name.|Escribe el nombre de la tienda.
+At this pace|A este paso
+Debt free|Sin deudas
+It keeps growing|Sigue creciendo
+Pick an amount|Elige una cantidad
+The payments don’t cover the interest yet|Los pagos todavía no cubren los intereses
+Set what you pay each month in your budget, or add extra below|Pon lo que pagas cada mes en tu presupuesto, o agrega más abajo
+Costs the least interest.|Es lo que menos intereses cuesta.
+Now it gets paid off|Ahora sí se termina de pagar
+Same month, a little less left at the end|El mismo mes, con un poco menos al final
+Add your own category.|Agrega tu propia categoría.
+Hide password|Ocultar contraseña
+Nothing new|Nada nuevo
+New income source|Nueva fuente de ingreso
+New expense label|Nueva etiqueta de gasto
+New expense group|Nuevo grupo de gastos
+Amount first|Primero la cantidad
+You did it!|¡Lo lograste!
+A small step each month counts too.|Un paso pequeño cada mes también cuenta.
+day|día
+days|días
+week|semana
+weeks|semanas
+month|mes
+months|meses
+year|año
+years|años
+time|vez
+times|veces
+Forever|Siempre
+Every # *|Cada # *
+Every week|Cada semana
+Every 2 weeks|Cada 2 semanas
+Every year|Cada año
+Every day|Cada día
+Stops after #|Termina después de #
+Stops after # times|Termina después de # veces
+Stops after # time|Termina después de # vez`;
+const LG='budget-lang';let es=false,esX=null,esP=null,esC=new Map();
+function esLoad(){if(esX)return;esX=new Map();esP=[];const N='([−+-]?\\$?\\d[\\d,.]*[kM%]?|[−+-]?\\$[\\d,.]+)',q=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  ES_T.split('\n').forEach(l=>{const [k,v]=l.split('|');if(!/[*#~]/.test(k)){esX.set(k,v);return}const kinds=k.match(/[*#~]/g);esP.push({n:k.replace(/[*#~]/g,'').length*4-kinds.filter(x=>x==='*').length,r:new RegExp('^'+k.split(/[*#~]/).map(q).reduce((a,x,i)=>a+(kinds[i-1]==='#'?N:kinds[i-1]==='~'?'(this month|last month|this year|last year|this week|last week|today|yesterday|so far|in .+)':'(.+?)')+x)+'$'),v,kinds})});
+  esP.sort((a,b)=>b.n-a.n);DAYS.forEach((d,i)=>esX.set(d,['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][i]))}
+const ESM='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),esMon=(x,top)=>{let m=x.match(/^([A-Z][a-z]+)(?: (\d{4}))?$/),i=m?MN.indexOf(m[1]):-1;if(i>=0){const w=ESM[i];return m[2]?top?w[0].toUpperCase()+w.slice(1)+' '+m[2]:w+' de '+m[2]:top?w[0].toUpperCase()+w.slice(1):w}
+  m=x.match(/^([A-Z][a-z]{2}) (20\d\d)$/);i=m?MN.findIndex(n=>n.slice(0,3)===m[1]):-1;if(i>=0)return ESM[i].slice(0,3)+' '+m[2];m=x.match(/^([A-Z][a-z]{2}) ?(\d{1,2})?$/);i=m?MN.findIndex(n=>n.slice(0,3)===m[1]):-1;if(i>=0)return (m[2]?m[2]+' ':'')+ESM[i].slice(0,3);m=x.match(/^(\d{1,2})(st|nd|rd|th)$/);return m?m[1]:''};
+// '' when there is nothing to change
+function esTr(x,top){if(!/[a-z]{2}/i.test(x))return '';const c=(top?'1':'0')+x;if(esC.has(c))return esC.get(c);let o=esMon(x,top)||esX.get(x)||'';
+  if(!o)for(const p of esP){const m=x.match(p.r);if(!m)continue;const by={'*':[],'#':[],'~':[]};p.kinds.forEach((k,i)=>by[k].push(k==='#'?m[i+1]:esTr(m[i+1])||m[i+1]));o=p.v.replace(/[*#~]/g,k=>by[k].shift());break}
+  if(!o)for(const j of [' · ',', ',': ']){if(!x.includes(j))continue;const l=x.split(j),t=l.map(y=>esTr(y));if(t.some(Boolean)&&l.every((y,i)=>t[i]||!/[a-z]{2}/i.test(y)||j!==', ')){o=l.map((y,i)=>t[i]||y).join(j);break}}
+  if(!o){const l=[...esX].find(e=>lowr(e[0])===x);if(l)o=lowr(l[1])}
+  if(o&&top&&/^[A-Z]/.test(x)&&/^[a-z]/.test(o)&&!esMon(x,top))o=o[0].toUpperCase()+o.slice(1);
+  if(esC.size>6000)esC.clear();esC.set(c,o);return o}
+const esWas=new Map(),esNo='.tx .m,script,style,textarea';// text node or [element, attribute] -> what it said in English
+let esText=new WeakMap(),esAt=new WeakMap();
+function esNode(n){if(n.nodeType===3){const w=esText.get(n);if(w&&w[1]===n.data||!n.parentElement||n.parentElement.closest(esNo))return;const t=n.data.trim(),v=t&&esTr(t.replace(/\s+/g,' '),true);if(v){const en=n.data,o=en.match(/^\s*/)[0]+v+en.match(/\s*$/)[0];esText.set(n,[en,o]);if(o!==en)n.data=o}return}
+  if(n.nodeType!==1||n.matches('script,style'))return;for(const a of ['placeholder','aria-label'])esAttr(n,a);n.childNodes.forEach(esNode)}
+function esAttr(n,a){const x=n.getAttribute(a);if(!x)return;const w=esAt.get(n)||{};if(w[a]?.[1]===x)return;const v=esTr(x,true);if(v){w[a]=[x,v];esAt.set(n,w);if(v!==x)n.setAttribute(a,v)}}
+const esMO=new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?esNode(m.target):m.type==='attributes'?esAttr(m.target,m.attributeName):m.addedNodes.forEach(esNode)));
+function setEs(on,save){es=on;if(save)try{localStorage.setItem(LG,on?'es':'en')}catch(e){}document.documentElement.lang=on?'es':'en';esMO.disconnect();
+  if(on){esLoad();esNode(document.body);esMO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label']})}
+  else if(esX){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_ALL);for(let n=w.nextNode();n;n=w.nextNode()){const t=n.nodeType===3&&esText.get(n);if(t&&n.data===t[1])n.data=t[0];const a=n.nodeType===1&&esAt.get(n);if(a)for(const k in a)if(n.getAttribute(k)===a[k][1])n.setAttribute(k,a[k][0])}esText=new WeakMap();esAt=new WeakMap()}}
+// a question in Spanish, in the words the answers are looked up by
+function esAsk(x){let q=' '+lowr(x).replace(/[¿¡]/g,'')+' ';esLoad();[...esX].filter(([k,v])=>v.length>2&&k!=='Debt'&&expG().some(g=>g.name===k||g.items.some(i=>i.name===k))).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>{q=q.replace(new RegExp('(?<![a-záéíóúñ])'+lowr(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-záéíóúñ])','g'),lowr(k))});
+  for(const [a,b] of [[/compras? más (grande|cara)s?|gasto más grande/g,'biggest purchase'],[/(en qué|qué|lo que) .*más gast\w*|en qué gast\w* más/g,'what did i spend the most on'],[/cuántas veces|cada cuánto/g,'how many times'],[/cuánto (dinero )?(he gastado|gasté|gaste|llevo gastado)|cuánto se fue/g,'how much did i spend'],[/puedo gastar|puedo comprar|me alcanza/g,'can i spend'],[/cuánto me queda|cuánto queda|cuánto tengo/g,'how much is left'],[/cuánto me quedó|cuánto guardé/g,'how much did i keep'],[/gané|entró|ingresos?|sueldo/g,'income'],[/(terminar|acabar|pagar|libre|sin)[a-záéíóú]* .*deudas?/g,'debt free'],[/me deben/g,'owes me'],[/debo|deudas?/g,'owe'],[/patrimonio/g,'net worth'],[/ahorrado|ahorré|ahorros?/g,'saved'],[/metas?/g,'goals'],[/pagos? próximos?|vence\w*|próximos pagos/g,'bills'],[/promedio|normalmente/g,'average'],[/este mes/g,'this month'],[/(el )?mes pasado/g,'last month'],[/este año/g,'this year'],[/(el )?año pasado/g,'last year'],[/esta semana/g,'this week'],[/(la )?semana pasada/g,'last week'],[/\bhoy\b/g,'today'],[/\bayer\b/g,'yesterday'],...ESM.map((m,i)=>[new RegExp('\\b'+m+'\\b','g'),MN[i]]),[/ (en|de|para) /g,' on ']])q=q.replace(a,b);return q}
+try{const l=localStorage.getItem(LG);if(l?l==='es':/^es\b/i.test(navigator.language||''))setEs(true)}catch(e){}
 
 /* ---------- first visit: a short welcome that turns a few answers into a budget ---------- */
 let W=null;// answers so far while the welcome is open
