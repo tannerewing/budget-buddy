@@ -67,7 +67,7 @@ main{max-width:640px;margin:auto;padding:14px 16px calc(90px + env(safe-area-ins
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:left}.mrow span{flex:none}.mrow em{flex:1;min-width:0;text-align:right;font-style:normal;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow svg{flex:none;width:18px;height:18px;color:var(--mute)}.mrow span:has(+svg){flex:1}.mout{display:block;width:100%;min-height:52px;margin:22px 0 4px;font-size:17px}
 .btn.del{background:var(--pink);color:var(--neg)}
-nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{border:0;background:none;min-height:60px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--mute);font-size:13px;font-weight:600}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--brand2)}
@@ -448,6 +448,14 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .ititle{padding-left:0!important;text-align:left!important;font-size:inherit!important}h1.ititle{font-size:24px!important}
 .chip,.accf .link{position:relative}.chip::after{content:"";position:absolute;inset:-4px 0}.accf .link:last-child{min-width:44px;text-align:right}
 .ikey{margin-top:6px}.ikey button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left}.ikey i{flex:none;width:12px;height:12px;border-radius:4px}.ikey span{flex:1;min-width:0;overflow-wrap:anywhere}.ikey b{font-weight:600}
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 6px;color:var(--mute);font-size:15px}.gtop button{min-height:44px;padding:0;border:0;background:none;color:var(--brand2);font:inherit;font-weight:700;cursor:pointer}
+.goal{display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.gn{display:block;font-weight:700;overflow-wrap:anywhere}.gv{display:block;margin:2px 0 10px;font-size:15px;color:var(--mute)}.gv b{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.gb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--brand) 18%,var(--card));overflow:hidden}.gb i{display:block;height:100%;border-radius:4px;background:var(--brand)}.gs{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}.gs b{color:var(--brand2)}
+#gd>small{font-size:15px;color:var(--mute)}.gbig{display:block;margin:0 0 8px;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--brand2)}#gd p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.gbars{display:flex;align-items:flex-end;gap:10px;margin:24px 0 0}.gbars span{flex:1;max-width:72px;min-width:0;text-align:center;font-size:12px;color:var(--mute)}.gbars em{display:block;font-style:normal;margin-bottom:4px;white-space:nowrap}.gbars i{display:block;min-height:2px;border-radius:4px 4px 0 0;background:var(--brand)}.gbars small{display:block;padding-top:6px;border-top:1.5px solid var(--ink);font-size:13px}
+.gadd{display:block;width:100%;min-height:52px;margin-top:22px}.glinks{display:flex;justify-content:center;gap:26px;margin-top:6px}
+.gf{margin:0 0 14px}.gf label{display:block;margin:0 4px 6px;font-size:14px;color:var(--mute)}.gf input{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700}.gf input::placeholder{font-weight:400;color:var(--mute);opacity:.7}.gend{margin:0 4px;min-height:22px;color:var(--mute);font-size:15px}.gend b{color:var(--brand2)}.empty .btn{margin-top:14px}
+nav button{padding:0}@media(max-width:350px){nav button{font-size:12px}}
 .txt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}.txt small{display:block;font-size:14px;color:var(--mute);padding-left:4px}.txt b{display:block;padding-left:4px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.02em}.txt b.pos{color:var(--brand2)}.txt b.neg{color:var(--neg)}
 .tseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin:0 0 10px;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.tseg button{min-height:40px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.tseg button[aria-pressed=true]{background:var(--hon);color:var(--honink)}
 #mn .search{margin:0 0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -475,6 +483,7 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 <nav id="nv">
 <button data-tab="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Budget</button>
 <button data-tab="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/></svg>Transactions</button>
+<button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Goals</button>
 <button data-tab="ins"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>Insights</button>
 </nav>
 <div id="sheet"></div>
@@ -679,7 +688,7 @@ const subName=id=>mainWith(id)?.[3].find(x=>x[0]===id)[1];
 const flatG=(id,name,x)=>({id:'s-'+id,name,items:[{id,name}],...x});
 // a category with nothing inside it is one plain row
 const isFlat=g=>g.items.length===1&&g.items[0].name===g.name;
-const usedIds=()=>{const u=new Set(txs().map(t=>t.itemId));docs.forEach((d,k)=>{if(k.startsWith('plan-'))Object.entries(d.amounts||{}).forEach(([i,v])=>v&&u.add(i));if(d.kind==='rep')u.add(d.itemId)});Object.keys(reps()).forEach(i=>u.add(i));return u};
+const usedIds=()=>{const u=new Set(txs().map(t=>t.itemId));docs.forEach((d,k)=>{if(k.startsWith('plan-'))Object.entries(d.amounts||{}).forEach(([i,v])=>v&&u.add(i));if(d.kind==='rep')u.add(d.itemId);if(d.kind==='goal')u.add(d.item)});Object.keys(reps()).forEach(i=>u.add(i));return u};
 // budgets saved before this came with ready-made categories: keep every one that was used, renamed or added by hand
 function keepUsed(gs){
   const u=usedIds(),dn={},dg=new Set(DEFAULT_GROUPS.map(g=>g.id));DEFAULT_GROUPS.forEach(g=>g.items.forEach(i=>dn[i.id]=i.name));
@@ -690,8 +699,8 @@ function handOver(from,to){
   const was=[];
   docs.forEach((d,k)=>{if(k.startsWith('plan-')&&d.amounts&&from in d.amounts)was.push([k,d])});
   txs().filter(t=>t.itemId===from).forEach(t=>was.push([t.id,docs.get(t.id)]));
-  docs.forEach((d,k)=>{if(d.kind==='rep'&&d.itemId===from||d.kind==='repeat'&&d.items[from])was.push([k,d])});
-  for(const [k,d] of was){if(d.kind==='repeat'){const items={...d.items,[to]:d.items[from]};delete items[from];put(k,{...d,items});continue}if(d.kind==='tx'||d.kind==='rep'){put(k,{...d,itemId:to});continue}
+  docs.forEach((d,k)=>{if(d.kind==='rep'&&d.itemId===from||d.kind==='goal'&&d.item===from||d.kind==='repeat'&&d.items[from])was.push([k,d])});
+  for(const [k,d] of was){if(d.kind==='repeat'){const items={...d.items,[to]:d.items[from]};delete items[from];put(k,{...d,items});continue}if(d.kind==='tx'||d.kind==='rep'){put(k,{...d,itemId:to});continue}if(d.kind==='goal'){put(k,{...d,item:to});continue}
     const a={...d.amounts},v=Math.round(((a[from]||0)+(a[to]||0))*100)/100;delete a[from];if(v)a[to]=v;put(k,{...d,amounts:a})}
   return ()=>was.forEach(([k,d])=>put(k,d));
 }
@@ -759,9 +768,10 @@ function repTimes(r,m){
   const s=u==='week'?n*7:n,no=k=>Math.round(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8))/864e5),d=no(r.d),a=Math.max(no(m+'-01'),d),b=no(m+'-'+pad(lastDay(m)));
   return b<a?0:Math.floor((b-d)/s)-Math.ceil((a-d)/s)+1}
 const repAt=(id,m)=>{const r=repOn(id,m);return r?Math.round(r.v*repTimes(r,m)*100)/100:0};
-const plan=m=>{const o={};for(const id in reps()){const v=repAt(id,m);if(v)o[id]=v}return {...o,...rawPlan(m)}};
+const plan0=m=>{const o={};for(const id in reps()){const v=repAt(id,m);if(v)o[id]=v}return {...o,...rawPlan(m)}};
+const plan=m=>{const o=plan0(m),gs=goals();if(gs.length){const sp=spentBy(m);gs.forEach(g=>{const v=Math.round((sp[g.item]||0)*100)/100;if(v>(o[g.item]||0))o[g.item]=v})}return o};
 // save a month, leaving out whatever just follows its repeating amount
-function savePlan(m,a){const out={};for(const k of new Set([...Object.keys(a),...Object.keys(reps())])){const v=a[k]||0;if(v!==repAt(k,m))out[k]=v}put('plan-'+m,{kind:'plan',month:m,amounts:out})}
+function savePlan(m,a){const out={},p0=plan0(m),p1=plan(m);a={...a};goals().forEach(({item:k})=>{if(k in a&&a[k]===p1[k]){if(p0[k])a[k]=p0[k];else delete a[k]}});for(const k of new Set([...Object.keys(a),...Object.keys(reps())])){const v=a[k]||0;if(v!==repAt(k,m))out[k]=v}put('plan-'+m,{kind:'plan',month:m,amounts:out})}
 function saveRep(id,list){const items={...reps()};list=list.sort((a,b)=>a.from<b.from?-1:1);if(list.some(x=>x.v))items[id]=list;else delete items[id];put('repeat',Object.keys(items).length?{kind:'repeat',items}:null)}
 // set how a line repeats from a month on (r: {n,u,v,d}), or stop it with nothing. A stopped line keeps that month's amount
 function setRepeat(m,id,r){
@@ -872,7 +882,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!loaded)return;
   if(!rolled){rolled=true;setTimeout(rollUp,0)}
-  ({budget:vBudget,tx:vTx,ins:vIns})[S.tab]();
+  ({budget:vBudget,tx:vTx,goals:vGoals,ins:vIns})[S.tab]();
   strip();lateLine();
   if(S.tab!=='ins'){if(rollNext)rollAt=performance.now();rollOn()}rollNext=false;
   if(saveErr){$('bn').insertAdjacentHTML('beforeend',`<div class="banner serr" role="status"><b class="neg">${esc(saveErr)}</b></div>`);$('bn').lastElementChild.style.bottom=document.querySelector('body>nav').offsetHeight+'px'}
@@ -961,6 +971,86 @@ function budgetList(m,p,sp,val){
     :l<0?todo(1,'Planned more than your income','Lower it','data-act="lower"',`${money(-l)} over your income`)
     :l>0?todo(0,'Money left to budget','Budget now','data-act="budgetnow"',`${money(l)} left to budget`):'')+
     `<div class="accs"${expG().length?'':' hidden'}>${top(expG().length>1?'Most important':'Categories')}${expG().map(row).join('')}${expG().length>1?'<p class="oend">Least important</p>':''}</div>`;
+}
+
+/* ---------- goals ----------
+   goal-… : {item: the label it follows, name, need, base, since, outs:[{d,a}]}
+   saved = base + every expense with that label - what was taken out. Nothing resets when a month ends */
+const goals=()=>[...docs.values()].filter(d=>d.kind==='goal').sort((a,b)=>a.ts-b.ts);
+const goalOf=item=>goals().find(g=>g.item===item);
+const goalName=g=>itemMap()[g.item]?.name||g.name;
+const putIn=(item,m)=>sum(txs().filter(t=>t.type==='expense'&&t.itemId===item&&monthOf(t.date)<=m).map(t=>t.amount));
+const savedBy=(g,m=monthOf(todayKey()))=>cents(g.base+putIn(g.item,m)-sum((g.outs||[]).filter(o=>monthOf(o.d)<=m).map(o=>o.a)));
+const short=v=>money(v).replace(/\.00$/,'');
+// the month it gets there, if this month's amount goes in every month
+function goalEnd(need,have,each,inNow){
+  const cm=monthOf(todayKey());let left=cents(need-have);if(left<=0||!(each>0))return '';
+  left=cents(left-Math.max(0,each-inNow));if(left<=0)return cm;const n=Math.ceil(left/each-1e-9);return n>1200?'':addM(cm,n)}
+const goalNow=g=>{const cm=monthOf(todayKey()),each=plan0(cm)[g.item]||0,have=savedBy(g),inNow=spentBy(cm)[g.item]||0;return {each,have,inNow,done:have>=g.need-0.004,end:goalEnd(g.need,have,each,inNow)}};
+const goalBar=(have,need)=>`<div class="gb" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,need?have/need*100:0))}%"></i></div>`;
+function vGoals(){
+  $('hd').innerHTML=`<div class="hrow"><h1>Goals</h1><button class="ib" data-act="menu" aria-label="Menu">${ICON.menu}</button></div>`;$('bn').innerHTML='';
+  const l=goals();if(!l.length){$('mn').innerHTML='<div class="card empty"><h3>What are you saving for?</h3><p>Your savings add up here every month and never reset.</p><button type="button" class="btn g" data-act="goaladd">+ Add goal</button></div>';return}
+  $('mn').innerHTML=`<div class="gtop"><span>${short(sum(l.map(g=>savedBy(g))))} saved so far</span><button type="button" data-act="goaladd">+ Add goal</button></div>`+l.map(g=>{const x=goalNow(g);
+    return `<button type="button" class="goal" data-act="goal" data-id="${esc(g.id)}"><span class="gn">${esc(goalName(g))}</span><span class="gv"><b>${short(x.have)}</b> of ${short(g.need)}</span>${goalBar(x.have,g.need)}<span class="gs"><span>${x.each?short(x.each)+' a month':'No monthly amount'}</span><span>${x.done?'<b>Goal reached</b>':x.end?mName(x.end):''}</span></span></button>`}).join('');
+}
+const savingsG=()=>expG().find(g=>mainOf(g)?.[0]==='g-save');
+// makes sure the goal's label is in the budget, inside Savings
+function goalLabel(id,name){
+  const gs=groups(),g=savingsG();if(itemMap()[id])return;const it={id,name};
+  if(!g)return saveGroups([...gs,{id:gs.some(x=>x.id==='g-save')?uid('g'):'g-save',name:'Savings',items:[it]}]);
+  saveGroups(gs.map(x=>x.id!==g.id?x:{...x,items:isFlat(x)?(usedIds().has(x.items[0].id)?[{...x.items[0],name:'Other savings'},it]:[it]):[...x.items,it]}))}
+// from this month on, the budget sets this much aside for it
+function goalEach(id,v){
+  const m=monthOf(todayKey());if((plan0(m)[id]||0)===v&&(!v||repOn(id,m)))return;
+  const was=(reps()[id]||[]).filter(x=>x.from<m);if(v||repOn(id,m))saveRep(id,[...was,v?{from:m,n:1,u:'month',v}:{from:m,v:0}]);
+  const a={...plan(m)};if(v)a[id]=v;else delete a[id];savePlan(m,a)}
+const gField=(id,label,v,ph,amt)=>`<div class="gf"><label for="${id}">${label}</label><input id="${id}" ${amt?'class="gam" inputmode="none"':'maxlength="40"'} autocomplete="off" enterkeyhint="done" value="${esc(v)}" placeholder="${ph}"></div>`;
+function goalForm(g){
+  const cm=monthOf(todayKey()),x=g&&goalNow(g),free=g?[]:(savingsG()&&!isFlat(savingsG())?savingsG().items:[]).filter(i=>!goalOf(i.id));
+  openSheet(g?'Edit goal':'New goal',`<form id="gf">${free.length?`<div class="chips gpick">${free.map(i=>`<button type="button" class="chip" data-pick="${esc(i.id)}">${esc(i.name)}</button>`).join('')}</div>`:''}
+    ${gField('g-n','What are you saving for?',g?goalName(g):'','Vacation')}${gField('g-need','How much do you need?',g?money(g.need):'','$0.00',1)}${gField('g-have',g?'Saved so far':'Already saved',g?money(x.have):'','$0.00',1)}${gField('g-each','Each month',x?.each?money(x.each):'','$0.00',1)}
+    <p class="gend" id="g-end" aria-live="polite"></p><div class="err" id="g-e" role="alert"></div><div class="acts">${g?'<button type="button" class="btn del" id="g-del">Delete</button>':''}<button type="submit" class="btn g">Save</button></div></form>`,()=>{
+    const val=id=>Math.abs(num($(id).value))||0,named=()=>{const n=lowr($('g-n').value.trim());return n&&expG().flatMap(q=>q.items).find(i=>lowr(i.name)===n)};
+    const end=()=>{const it=g?.item||named()?.id,k=goalEnd(val('g-need'),val('g-have'),val('g-each'),it?spentBy(cm)[it]||0:0);$('g-end').innerHTML=k?`You’ll get there in <b>${mName(k)}</b>.`:''};
+    // a label you already use brings what you put in it so far
+    const auto={},fill=()=>{if(g)return;const it=named(),set=(id,v)=>{const a=$(id);if(a.value&&a.value===auto[id])a.value='';if(v&&!a.value)a.value=auto[id]=money(v)};set('g-have',it?cents(putIn(it.id,cm)):0);set('g-each',it?plan0(cm)[it.id]:0)};
+    $('gf').addEventListener('input',()=>{$('g-e').textContent='';end()});
+    $('gf').addEventListener('change',e=>{const a=e.target;if(a.matches('.gam')){const v=val(a.id);a.value=v?money(v):''}else if(a.id==='g-n')fill();end()});
+    $('gf').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('g-n').value=itemMap()[b.dataset.pick].name;$('g-have').value=$('g-each').value='';document.querySelectorAll('.gpick .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));fill();end()});
+    end();
+    $('gf').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('g-e').textContent=t};
+      const name=$('g-n').value.trim(),need=val('g-need'),have=val('g-have'),each=val('g-each');
+      if(!name)return bad('Type what you’re saving for.');if(!need)return bad('Type how much you need.');
+      const it=named();if(it&&goalOf(it.id)&&goalOf(it.id).id!==g?.id)return bad(`You already have a goal for ${it.name}.`);
+      if(g&&it&&it.id!==g.item||!it&&expG().some(q=>lowr(q.name)===lowr(name)))return bad(`${name} is already in your budget. Try another name.`);
+      const item=g?.item||it?.id||uid('e');closeSheet();
+      if(!itemMap()[item])goalLabel(item,name);else if(itemMap()[item].name!==name)saveGroups(groups().map(q=>({...q,...(isFlat(q)&&q.items[0].id===item?{name}:{}),items:q.items.map(i=>i.id===item?{...i,name}:i)})));
+      const outs=g?.outs||[],id=g?.id||uid('goal');
+      put(id,{kind:'goal',id,item,name,need,since:g?.since||todayKey(),ts:g?.ts||Date.now(),outs,base:cents(have-putIn(item,cm)+sum(outs.map(o=>o.a)))});goalEach(item,each)});
+    $('g-del')?.addEventListener('click',()=>{const b=$('g-del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';$('g-e').textContent='Your purchases and budget stay as they are.';return}
+      const old=docs.get(g.id);put(g.id,null);closeSheet();toast('Goal deleted',()=>put(g.id,old))});
+  });
+}
+function goalSheet(id){
+  const g=docs.get(id);if(!g)return;const x=goalNow(g),cm=monthOf(todayKey()),nm=goalName(g);
+  const first=[monthOf(g.since),...txs().filter(t=>t.type==='expense'&&t.itemId===g.item).map(t=>monthOf(t.date))].sort()[0],ms=[5,4,3,2,1,0].map(k=>addM(cm,-k)).filter(m=>m>=first),vs=ms.map(m=>Math.max(0,savedBy(g,m))),top=Math.max(...vs,1);
+  openSheet(nm,`<div id="gd"><small>Saved so far</small><b class="gbig">${money(x.have)}</b>${goalBar(x.have,g.need)}<p>of ${short(g.need)}${x.done?' · goal reached':x.end?` · done by ${mName(x.end)}`:''}</p>
+    ${ms.length>1?`<div class="gbars" role="img" aria-label="${ms.map((m,k)=>`${mName(m)}: ${money(vs[k])}`).join(', ')}">${vs.map((v,k)=>`<span><em>${v>=10000?'$'+Math.round(v/1000)+'k':short(Math.round(v))}</em><i style="height:${v/top*100}px"></i><small>${mName(ms[k]).slice(0,3)}</small></span>`).join('')}</div>`:''}
+    <button type="button" class="btn g gadd" id="g-in">Add money</button><div class="glinks"><button type="button" class="link" id="g-out">Take money out</button><button type="button" class="link" id="g-ed">Edit goal</button></div></div>`,()=>{
+    $('g-in').addEventListener('click',()=>goalMoney(g,true));$('g-out').addEventListener('click',()=>goalMoney(g,false));$('g-ed').addEventListener('click',()=>goalForm(g))});
+}
+// adding makes an expense with the goal's label, so Spending and the goal always agree
+function goalMoney(g,add){
+  const x=goalNow(g),nm=goalName(g),sug=add?cents(Math.max(0,x.each-x.inNow)):0;
+  openSheet(add?'Add money':'Take money out',`<form id="gm">${gField('g-a',add?`Add to ${esc(nm)}`:`Take from ${esc(nm)} (${money(x.have)} saved)`,sug?money(sug):'','$0.00',1)}<p class="gend">${add?'This also shows in your Spending.':'If you spend it, add the purchase in Transactions too.'}</p><div class="err" id="g-e" role="alert"></div><div class="acts"><button type="submit" class="btn g">${add?'Add':'Take out'}</button></div></form>`,()=>{
+    $('g-a').addEventListener('change',()=>{const v=Math.abs(num($('g-a').value));$('g-a').value=v?money(v):''});
+    $('gm').addEventListener('submit',e=>{e.preventDefault();const v=Math.abs(num($('g-a').value))||0;if(!v){$('g-e').textContent='Type an amount.';return}
+      if(!add&&v>x.have+0.004){$('g-e').textContent=`You have ${money(x.have)} saved.`;return}
+      const was=docs.get(g.id);closeSheet();
+      if(add){goalLabel(g.item,nm);const id=uid('tx');put(id,{kind:'tx',id,type:'expense',amount:v,date:todayKey(),merchant:nm,itemId:g.item,note:'',ts:Date.now()});goalSheet(g.id);toast(`${money(v)} added to ${nm}`,()=>{put(id,null);if($('gd'))goalSheet(g.id)})}
+      else{put(g.id,{...was,outs:[...(was.outs||[]),{d:todayKey(),a:v}]});goalSheet(g.id);toast(`${money(v)} taken out`,()=>{put(g.id,was);if($('gd'))goalSheet(g.id)})}});
+  });
 }
 
 function txRow(t,im){const it=im[t.itemId];const d=new Date(t.date+'T12:00');
@@ -1336,6 +1426,7 @@ function txSheet(t,kind='expense'){
       else if(!rep&&rule)put(rid,null);
       put(id,{kind:'tx',id,...x,date,ts:t.ts||Date.now(),...(rep?{rep:rid}:{}),...(t.sample?{sample:true}:{}),...(t.bank?{bank:t.bank}:{})});
       closeSheet();if(S.tab==='budget')rollUp();
+      {const g=type==='expense'&&goalOf(itemId);if(g&&!t.id)toast(`${money(amount)} added to your ${goalName(g)} goal`)}
     });
   });
 }
@@ -2121,6 +2212,8 @@ document.addEventListener('click',e=>{
   else if(a==='stoggle'){const g=b.dataset.g;S.sopen.has(g)?S.sopen.delete(g):S.sopen.add(g);render();[...document.querySelectorAll('.str[data-g]')].find(x=>x.dataset.g===g)?.focus({preventScroll:true})}
   else if(a==='recap')recapSheet(addM(monthOf(todayKey()),-1));
   else if(a==='addany')pickSheet();
+  else if(a==='goaladd')goalForm();
+  else if(a==='goal')goalSheet(b.dataset.id);
   else if(a==='order')orderSheet();
   else if(a==='addsub')pickSheet(b.dataset.g);
   else if(a==='addsrc')nameSheet('Add income source','',v=>saveGroups(groups().map(g=>g.id==='income'?{...g,items:[...g.items,{id:uid('i'),name:v}]}:g)));
@@ -2132,7 +2225,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.pent'))e.preventDefault()});
 document.addEventListener('mousedown',e=>{if(e.target.closest('.pent'))e.preventDefault()});
 // amounts get their dollar sign while typing
-const isAmt=a=>!!a?.matches?.('#t-amt,.wnum,#w-sp,.wam,#fx-amt,.amt,.lam');
+const isAmt=a=>!!a?.matches?.('.gam,#t-amt,.wnum,#w-sp,.wam,#fx-amt,.amt,.lam');
 document.addEventListener('input',e=>{const a=e.target;if(!isAmt(a))return;const end=a.value.length-a.selectionEnd,r=a.value.replace(/\$/g,'').replace(/[*x]/gi,'×').replace(/\//g,'÷').replace(/-/g,'−');a.value=r&&a.id!=='fx-amt'?'$'+r:r;const k=Math.max(r?1:0,a.value.length-end);a.setSelectionRange(k,k);mathSum()});
 /* ---------- the app's number pad, shown while an amount is being typed (inputmode none keeps the phone keyboard away) ---------- */
 const mk=$('mk');
@@ -2182,7 +2275,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;r
 addEventListener('claude:export',e=>{if(locked())return;const im=itemMap();e.detail.setRows('#mn',txs().sort(byDate).map(t=>({Date:t.date,Type:t.type,Merchant:t.merchant,Group:im[t.itemId]?.g.name||'',Label:im[t.itemId]?.name||'',Amount:t.amount.toFixed(2),Note:t.note||''})))});
 
 let rolled=false;
-const start=d=>{Object.assign(S,{tab:['budget','tx','ins'].includes(d?.tab)?d.tab:S.tab,month:d?.month||S.month,mode:d?.mode||S.mode,kind:d?.kind||S.kind,ins:d?.ins?{...S.ins,...d.ins}:S.ins});render();boot()};
+const start=d=>{Object.assign(S,{tab:['budget','tx','goals','ins'].includes(d?.tab)?d.tab:S.tab,month:d?.month||S.month,mode:d?.mode||S.mode,kind:d?.kind||S.kind,ins:d?.ins?{...S.ins,...d.ins}:S.ins});render();boot()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
