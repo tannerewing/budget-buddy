@@ -1454,7 +1454,7 @@ function txSheet(t,kind='expense'){
 // purchases with no label, one at a time: one tap labels it
 const unlabeled=im=>txs().filter(t=>!im[t.itemId]).sort(byDate);
 function labelSheet(){
-  let last=null;const skip=new Set();
+  let last=null,shown='';const skip=new Set();
   openSheet('Label purchases','<div id="ql"></div>',()=>{
     const undo=l=>{repBusy=true;try{l.forEach(([k,d])=>put(k,d||null))}finally{repBusy=false}render()};
     // everything that is different from `was`, as it was
@@ -1495,6 +1495,7 @@ function labelSheet(){
           const id=uid('i');use(id,addTo(groups(),'income',[{id,name:nm}]))});
       });
       $('ql-h').focus({preventScroll:true});
+      if(shown!==t.id){shown=t.id;$('ql').closest('.sh').scrollTop=0}// a new purchase starts at the top, so its title shows
     };draw();
   });
 }
