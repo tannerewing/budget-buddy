@@ -391,7 +391,7 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 /* dark mode: chosen in the menu, never by the phone on its own */
 :root[data-palette=forest][data-dark]{color-scheme:dark;--bg:#111815;--card:#1a2320;--soft:#222d29;--ink:#eef1ec;--navy:#eef1ec;--mute:#9fada5;--line:#2d3934;--brand:#0f8059;--brand2:#5cc79a;--grn:#5cc79a;--head:#111815;--hink:#eef1ec;--hseg:#ffffff12;--hon:#40534b;--tb:#5cc79a;--honink:#8ee0ba;--hhov:#ffffff12;--dred:#f0938a;--neg:#f0938a;--rfill:#a83030;--fill:#0f7a55;--wash:#16302a}
 :root[data-palette=forest][data-dark] .pinc{background:color-mix(in srgb,#0e8a5f 20%,var(--card))}
-.mrow .sw{margin-left:auto}.bkr div{flex:1;min-width:0;padding:10px 0}.bkr b,.bkr small{display:block}.bkr small{margin-top:2px;font-size:14px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.bkr small.neg{color:var(--neg)}.bkr .link{flex:none;min-height:44px;padding:0 4px}.bkn{margin:14px 0}.bkf{display:block;width:100%;margin-top:10px}.bkc{display:block;width:100%;min-height:48px;margin-top:4px}.mdel{display:block;width:100%;min-height:48px;margin-top:2px;color:var(--neg)}.wpop.ask{z-index:40;top:0;background:rgba(0,0,0,.55)}.wpop.ask>div{border:1px solid var(--line)}.wpop.ask .btn.r{background:var(--rfill)}
+.mrow .sw{margin-left:auto}.bkp{margin:0 0 12px;padding:12px 14px;border:1.5px solid var(--brand);border-radius:12px;font-size:15px}.bkr div{flex:1;min-width:0;padding:10px 0}.bkr b,.bkr small{display:block}.bkr small{margin-top:2px;font-size:14px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.bkr small.neg{color:var(--neg)}.bkr .link{flex:none;min-height:44px;padding:0 4px}.bkn{margin:14px 0}.bkf{display:block;width:100%;margin-top:10px}.bkc{display:block;width:100%;min-height:48px;margin-top:4px}.mdel{display:block;width:100%;min-height:48px;margin-top:2px;color:var(--neg)}.wpop.ask{z-index:40;top:0;background:rgba(0,0,0,.55)}.wpop.ask>div{border:1px solid var(--line)}.wpop.ask .btn.r{background:var(--rfill)}
 /* month graph on a category's screen */
 .gnm{border:0;background:none;padding:6px 0;margin:-6px 0;font:inherit;color:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}.gnm span{color:var(--mute);margin-left:6px;font-weight:600}
 .mgraph{position:relative;display:flex;gap:6px;margin-top:48px}
@@ -1832,7 +1832,7 @@ function groupSheet(gid){
 }
 function menuSheet(){
   const ns=txs().some(t=>t.sample),row=(id,t,v='')=>`<button type="button" class="mrow" id="${id}"><span>${t}</span>${v?`<em>${esc(v)}</em>`:''}${ICON.r}</button>`;
-  openSheet('Menu',`<div class="mnu">${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Banks',prefs().bank?prefs().bank+' connected':'Connect'):''}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button>${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
+  openSheet('Menu',`<div class="mnu">${row('m-nm','Name',prefs().name||'Add')}${login()?`<div class="mrow"><span>Email</span><em>${esc(login().email)}</em></div>${bankOn()?row('m-bk','Bank accounts',prefs().bank?prefs().bank+' connected':'Add'):''}${row('m-pw','Change password')}`:''}<button type="button" class="mrow" id="m-dk" role="switch" aria-checked="${isDark()}"><span>Dark mode</span><i class="sw"></i></button>${ns?row('m-rs','Remove sample data'):''}</div>${login()?'<button type="button" class="btn ghost mout" id="m-out">Log out</button><button type="button" class="link mdel" id="m-del">Delete my account</button>':''}`,()=>{
     $('m-nm').addEventListener('click',()=>nameSheet('Your name',prefs().name||'',v=>savePrefs({name:v})));
     $('m-rs')?.addEventListener('click',()=>{[...docs.entries()].forEach(([k,d])=>{if(d.sample)put(k,null)});const u=usedIds();saveGroups(groups().map(g=>({...g,items:g.items.filter(i=>!i.s||u.has(i.id))})).filter(g=>g.items.length||!g.s));closeSheet()});
     $('m-pw')?.addEventListener('click',()=>{closeSheet();openLogin('change')});$('m-bk')?.addEventListener('click',bankSheet);$('m-out')?.addEventListener('click',logOut);
@@ -1935,8 +1935,8 @@ function drawWelcome(){
     $('w-h').focus({preventScroll:true});return}
   if(s==='hub'){h='Set up your budget';p='Tap each box and fill it in.';
     const n=W.pick.length,B=(k,t,d,v)=>{const lock=k==='bud'&&!welDone.inc(),ok=!lock&&welDone[k]();return `<button type="button" class="wbox ${ok?'ok':''}" data-w="${k}" ${lock?'disabled':''}><span><b>${t}</b><small>${lock?'Fill in your income first':ok?v:d}</small></span>${ok?TICK:'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'}<em>${ok?'Done':'Not filled in yet'}</em></button>`};
-    body=B('inc','Income','What comes in',`${money(W.inc)} this month`)+B('bud','Budget','Where you want it to go',`${money(welSum())} in ${n} categor${n===1?'y':'ies'}`);
-    const left=Object.values(welDone).filter(f=>!f()).length;off=!!left;btn=left===2?'Fill in both to start':left?`${left} more to go`:'Start my budget'}
+    body=B('inc','Income','What comes in',`${money(W.inc)} this month`)+B('bud','Budget','Where you want it to go',`${money(welSum())} in ${n} categor${n===1?'y':'ies'}`)+welBank();
+    const left=Object.values(welDone).filter(f=>!f()).length;off=!!left;btn=left===2?bankShow()?'Fill in income and budget':'Fill in both to start':left?`${left} more to go`:'Start my budget'}
   else if(s==='src'){const e=W.ed,q=W.q;bar=q==='how'?1/3:2/3;
     if(q==='how'){h=W.at0?'What other source of income do you want to budget?':'What source of income do you want to budget?';
       body=`<input id="w-how" class="wtx" maxlength="40" autocomplete="off" enterkeyhint="next" aria-labelledby="w-h" placeholder="${W.at0?'Side job, child support, rent…':'Sales, side hustle, business…'}" value="${esc(e.how)}">${W.at0<W.src.length?'<button type="button" class="link danger" data-w="drop">Remove this income</button>':''}`}
@@ -1976,6 +1976,7 @@ function welAct(k,b){
     if(s==='src'&&(at!==W.at0||W.edDone)){W.at0=at;W.ed=W.src[at]?{...W.src[at]}:newPay();W.edDone=0}
     W.step=s;W.q=q;W.from=at;show()}
   else if(k==='hub')welHit(b,()=>go('hub'));
+  else if(k==='bank'){W.bank=!W.bank;drawWelcome();document.querySelector('[data-w=bank]').focus({preventScroll:true})}
   else if(k==='inc')welHit(b,()=>W.src.length?go('inc'):edit(0));
   else if(k==='bud'&&welDone.inc())welHit(b,()=>go('bud','pick'));
   else if(k==='edit')welHit(b,()=>edit(+b.dataset.i));
@@ -2025,7 +2026,7 @@ function welFinish(){
     const its=w.src.map((e,i)=>{const id=['i-pay','i-side'][i]||uid('i');amounts[id]=e.amt;if(e.rep)reps[id]=[{from:m,v:e.amt}];return {id,name:payName(e)}});if(!its.some(i=>lowr(i.name)===lowr(oth.name)))its.push(oth);
     const cats=welBuild(m,amounts,reps);
     closeWelcome();madeNow=true;Object.assign(S,{tab:'budget',mode:'planned',month:m});
-    savePrefs({welcomed:1});saveGroups([{...incomeG(),items:its},...cats],0);
+    savePrefs({welcomed:1,...(w.bank?{bankWant:1}:{})});saveGroups([{...incomeG(),items:its},...cats],0);
     if(Object.keys(reps).length)put('repeat',{kind:'repeat',items:reps});
     savePlan(m,amounts);
     scrollTo(0,0);rollUp();
@@ -2091,7 +2092,7 @@ function logAct(k,b){
   else if(k==='back')G.step==='change'?closeLogin():openLogin('in');
 }
 // logged in: into the app, with the big number counting up
-function enter(){madeNow=false;closeLogin();scrollTo(0,0);render();rollUp()}
+function enter(){madeNow=false;closeLogin();scrollTo(0,0);render();rollUp();bankNext()}
 const HOME=()=>encodeURIComponent(location.origin+location.pathname);
 const SAY={invalid_credentials:'That email or password isn’t right.',email_not_confirmed:'Tap the link in your email first.',user_already_exists:'That email already has an account.',email_exists:'That email already has an account.',weak_password:'Pick a stronger password.',same_password:'Pick a password you haven’t used before.',email_address_invalid:'That email doesn’t look right.',email_address_not_authorized:'We can’t send email to that address yet.',signup_disabled:'New accounts are closed right now.'};
 const why=e=>e.status===429?'Too many tries. Wait a bit and try again.':!e.status?'No connection. Try again.':SAY[e.code]||'Something went wrong. Try again.';
@@ -2138,8 +2139,13 @@ let banks=null,bankBusy=false;
 const BANK_WHY={full:'You can connect up to 5 banks.',slow:'Too many tries. Try again tomorrow.',login:'Log in again first.'};
 const bankCall=async b=>{const s=ses,go=async()=>call('/functions/v1/bank',{method:'POST',body:b,token:await pass(s),wait:60000});try{return await go()}catch(e){if(e.status!==401)throw e;s.until=0;return go()}};
 const bankWhy=e=>!e.status?'No connection. Try again.':BANK_WHY[e.code]||'Something went wrong. Try again.';
-// hidden until it opens to everyone: shown on a phone that used the try link, or once a bank is connected
-const bankOn=()=>!!ses&&!!(ls.get('budget-bank')||prefs().bank);
+// BANK_REAL: false while only pretend banks work. Turn on, with the server's production address, to offer it to everyone.
+// Until then it shows on a phone that used the try link, or for someone who has already used it
+const BANK_REAL=false;
+const bankShow=()=>BANK_REAL||!!ls.get('budget-bank'),bankOn=()=>!!ses&&(bankShow()||prefs().bank!==undefined);
+// the welcome's bank box. Connecting needs an account, so it opens right after they make one
+const welBank=()=>bankShow()?`<button type="button" class="wbox ${W.bank?'ok':''}" data-w="bank" aria-pressed="${!!W.bank}"><span><b>Bank account</b><small>${W.bank?'You’ll connect it after you make your account':'Optional. Adds purchases for you'}</small></span>${W.bank?TICK:'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button>`:'';
+function bankNext(){if(ses&&prefs().bankWant){savePrefs({bankWant:undefined,bank:prefs().bank||0});bankSheet()}}
 const setBanks=b=>{banks=b;if((prefs().bank||0)!==b.length)savePrefs({bank:b.length})};
 // what the server added shows up here
 async function pull(){
@@ -2166,7 +2172,7 @@ async function bankCheck(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bankCheck()});
 async function bankSheet(){
   const row=b=>`<div class="mrow bkr"><div><b>${esc(b.name)}</b><small${b.status==='login'?' class="neg"':''}>${b.status==='login'?'Needs you to log in again':esc(b.accounts.map(a=>a.name+(a.mask?' ••'+a.mask:'')).join(', '))}</small></div>${b.status==='login'?`<button type="button" class="link" data-fix="${esc(b.id)}">Log in</button>`:''}<button type="button" class="link" data-off="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">Remove</button></div>`;
-  openSheet('Banks',`<div id="bk-l" class="mnu">${banks?banks.map(row).join(''):prefs().bank?'<p class="note">Loading…</p>':''}</div><p class="note bkn">You log in on Plaid’s secure page. We never see your bank password. Purchases show up once your bank confirms them.</p><div class="err" id="bk-e" role="alert"></div><button type="button" class="btn g bkf" id="bk-go">${banks?.length?'Connect another bank':'Connect a bank'}</button>${banks?.length?'<button type="button" class="link bkc" id="bk-now">Check for new transactions</button>':''}`,()=>{
+  openSheet('Bank accounts',`${BANK_REAL?'':'<p class="bkp"><b>Practice only.</b> This connects to pretend banks. Don’t type your real bank login.</p>'}<div id="bk-l" class="mnu">${banks?banks.map(row).join(''):prefs().bank?'<p class="note">Loading…</p>':''}</div><p class="note bkn">You log in on Plaid’s secure page. We never see your bank password. Purchases show up once your bank confirms them.</p><div class="err" id="bk-e" role="alert"></div><button type="button" class="btn g bkf" id="bk-go">${banks?.length?'Connect another bank':'Connect a bank'}</button>${banks?.length?'<button type="button" class="link bkc" id="bk-now">Check for new transactions</button>':''}`,()=>{
     $('bk-go').addEventListener('click',()=>bankStart());
     $('bk-l').addEventListener('click',e=>{const f=e.target.closest('[data-fix]'),o=e.target.closest('[data-off]');if(f)bankStart(f.dataset.fix);if(o)bankOff(banks.find(b=>b.id===o.dataset.off))});
     $('bk-now')?.addEventListener('click',async e=>{const t=e.currentTarget;t.disabled=true;t.textContent='Checking…';try{const n=await bankSync(true);if($('bk-now')){closeSheet();toast(n?`${n} transaction${n===1?'':'s'} updated`:'Nothing new')}}catch(x){if($('bk-e')){$('bk-e').textContent=bankWhy(x);t.disabled=false;t.textContent='Check for new transactions'}}});
