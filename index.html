@@ -453,6 +453,8 @@ body:has(#mk:not([hidden])) main{padding-bottom:340px}
 .gb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--brand) 18%,var(--card));overflow:hidden}.gb i{display:block;height:100%;border-radius:4px;background:var(--brand)}.gs{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}.gs b{color:var(--brand2)}
 #gd>small{font-size:15px;color:var(--mute)}.gbig{display:block;margin:0 0 8px;font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.035em;color:var(--brand2)}#gd p{margin:8px 0 0;color:var(--mute);font-size:15px}
 .gbars{display:flex;align-items:flex-end;gap:10px;margin:24px 0 0}.gbars span{flex:1;max-width:72px;min-width:0;text-align:center;font-size:12px;color:var(--mute)}.gbars em{display:block;font-style:normal;margin-bottom:4px;white-space:nowrap}.gbars i{display:block;min-height:2px;border-radius:4px 4px 0 0;background:var(--brand)}.gbars small{display:block;padding-top:6px;border-top:1.5px solid var(--ink);font-size:13px}
+.gwhen{display:flex;gap:10px}.gwhen select{flex:1;min-width:0;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700}.gopts{display:grid;gap:10px;margin:0 0 14px}.gopts[hidden],.gwhen select[hidden]{display:none}
+.gopt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.gopt[aria-checked=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}.gopt b{font-size:17px}.gopt i{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--mute);border-radius:50%;color:transparent}.gopt i svg{width:14px;height:14px}.gopt[aria-checked=true] i{background:var(--brand);border-color:var(--brand);color:#fff}.gwhen select{appearance:none;-webkit-appearance:none;padding-right:34px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%230e8a5f' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center/12px}.gopt small{display:block;font-size:14px;color:var(--mute)}
 .gadd{display:block;width:100%;min-height:52px;margin-top:22px}.glinks{display:flex;justify-content:center;gap:26px;margin-top:6px}
 .gf{margin:0 0 14px}.gf label{display:block;margin:0 4px 6px;font-size:14px;color:var(--mute)}.gf input{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700}.gf input::placeholder{font-weight:400;color:var(--mute);opacity:.7}.gend{margin:0 4px;min-height:22px;color:var(--mute);font-size:15px}.gend b{color:var(--brand2)}.empty .btn{margin-top:14px}
 nav button{padding:0}@media(max-width:350px){nav button{font-size:12px}}
@@ -974,7 +976,7 @@ function budgetList(m,p,sp,val){
 }
 
 /* ---------- goals ----------
-   goal-… : {item: the label it follows, name, need, base, since, outs:[{d,a}]}
+   goal-… : {item: the label it follows, name, need, by: the month it's needed or '', auto: 1 if the suggested amount was picked, base, since, outs:[{d,a}]}
    saved = base + every expense with that label - what was taken out. Nothing resets when a month ends */
 const goals=()=>[...docs.values()].filter(d=>d.kind==='goal').sort((a,b)=>a.ts-b.ts);
 const goalOf=item=>goals().find(g=>g.item===item);
@@ -986,13 +988,18 @@ const short=v=>money(v).replace(/\.00$/,'');
 function goalEnd(need,have,each,inNow){
   const cm=monthOf(todayKey());let left=cents(need-have);if(left<=0||!(each>0))return '';
   left=cents(left-Math.max(0,each-inNow));if(left<=0)return cm;const n=Math.ceil(left/each-1e-9);return n>1200?'':addM(cm,n)}
-const goalNow=g=>{const cm=monthOf(todayKey()),each=plan0(cm)[g.item]||0,have=savedBy(g),inNow=spentBy(cm)[g.item]||0;return {each,have,inNow,done:have>=g.need-0.004,end:goalEnd(g.need,have,each,inNow)}};
+// what to put in each month, starting now, to have it all before that month begins. Whole dollars, rounded up
+function goalPace(need,have,by,inNow){
+  const n=Math.max(1,monthsTo(monthOf(todayKey()),by)),left=cents(need-have);if(left<=0)return 0;
+  let v=(left+inNow)/n;if(v<inNow&&n>1)v=left/(n-1);return Math.ceil(cents(v))}
+const nMon=n=>n===1?'1 month':n+' months';
+const goalNow=g=>{const cm=monthOf(todayKey()),each=plan0(cm)[g.item]||0,have=savedBy(g),inNow=spentBy(cm)[g.item]||0;return {each,have,inNow,done:have>=g.need-0.004,end:goalEnd(g.need,have,each,inNow),get late(){return g.by&&this.end?Math.max(0,monthsTo(g.by,this.end)):0}}};
 const goalBar=(have,need)=>`<div class="gb" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,need?have/need*100:0))}%"></i></div>`;
 function vGoals(){
   $('hd').innerHTML=`<div class="hrow"><h1>Goals</h1><button class="ib" data-act="menu" aria-label="Menu">${ICON.menu}</button></div>`;$('bn').innerHTML='';
   const l=goals();if(!l.length){$('mn').innerHTML='<div class="card empty"><h3>What are you saving for?</h3><p>Your savings add up here every month and never reset.</p><button type="button" class="btn g" data-act="goaladd">+ Add goal</button></div>';return}
   $('mn').innerHTML=`<div class="gtop"><span>${short(sum(l.map(g=>savedBy(g))))} saved so far</span><button type="button" data-act="goaladd">+ Add goal</button></div>`+l.map(g=>{const x=goalNow(g);
-    return `<button type="button" class="goal" data-act="goal" data-id="${esc(g.id)}"><span class="gn">${esc(goalName(g))}</span><span class="gv"><b>${short(x.have)}</b> of ${short(g.need)}</span>${goalBar(x.have,g.need)}<span class="gs"><span>${x.each?short(x.each)+' a month':'No monthly amount'}</span><span>${x.done?'<b>Goal reached</b>':x.end?mName(x.end):''}</span></span></button>`}).join('');
+    return `<button type="button" class="goal" data-act="goal" data-id="${esc(g.id)}"><span class="gn">${esc(goalName(g))}</span><span class="gv"><b>${short(x.have)}</b> of ${short(g.need)}</span>${goalBar(x.have,g.need)}<span class="gs"><span>${x.each?short(x.each)+' a month':'No monthly amount'}</span><span>${x.done?'<b>Goal reached</b>':x.late?nMon(x.late)+' late':g.by||x.end?mName(g.by||x.end):''}</span></span></button>`}).join('');
 }
 const savingsG=()=>expG().find(g=>mainOf(g)?.[0]==='g-save');
 // makes sure the goal's label is in the budget, inside Savings
@@ -1009,10 +1016,20 @@ const gField=(id,label,v,ph,amt)=>`<div class="gf"><label for="${id}">${label}</
 function goalForm(g){
   const cm=monthOf(todayKey()),x=g&&goalNow(g),free=g?[]:(savingsG()&&!isFlat(savingsG())?savingsG().items:[]).filter(i=>!goalOf(i.id));
   openSheet(g?'Edit goal':'New goal',`<form id="gf">${free.length?`<div class="chips gpick">${free.map(i=>`<button type="button" class="chip" data-pick="${esc(i.id)}">${esc(i.name)}</button>`).join('')}</div>`:''}
-    ${gField('g-n','What are you saving for?',g?goalName(g):'','Vacation')}${gField('g-need','How much do you need?',g?money(g.need):'','$0.00',1)}${gField('g-have',g?'Saved so far':'Already saved',g?money(x.have):'','$0.00',1)}${gField('g-each','Each month',x?.each?money(x.each):'','$0.00',1)}
-    <p class="gend" id="g-end" aria-live="polite"></p><div class="err" id="g-e" role="alert"></div><div class="acts">${g?'<button type="button" class="btn del" id="g-del">Delete</button>':''}<button type="submit" class="btn g">Save</button></div></form>`,()=>{
+    ${gField('g-n','What are you saving for?',g?goalName(g):'','Vacation')}${gField('g-need','How much do you need?',g?money(g.need):'','$0.00',1)}${gField('g-have',g?'Saved so far':'Already saved',g?money(x.have):'','$0.00',1)}<div class="gf"><label for="g-mo">When do you need it?</label><div class="gwhen"><select id="g-mo" aria-label="Month"><option value="">Month</option>${MN.map((n,k)=>`<option value="${pad(k+1)}">${n}</option>`).join('')}<option value="none">No date</option></select><select id="g-yr" aria-label="Year">${[...Array(31)].map((_,k)=>`<option>${+cm.slice(0,4)+k}</option>`).join('')}</select></div></div>
+    <div id="g-how" hidden><div class="gopts" role="radiogroup" aria-label="Each month"><button type="button" class="gopt" role="radio" id="g-auto">${TICK}<span><b id="g-sug"></b><small id="g-sugs"></small></span></button><button type="button" class="gopt" role="radio" id="g-own">${TICK}<span><b>A different amount</b></span></button></div><div id="g-ownf">${gField('g-each','Each month',x?.each?money(x.each):'','$0.00',1)}<p class="gend" id="g-end" aria-live="polite"></p></div></div><div class="err" id="g-e" role="alert"></div><div class="acts">${g?'<button type="button" class="btn del" id="g-del">Delete</button>':''}<button type="submit" class="btn g">Save</button></div></form>`,()=>{
     const val=id=>Math.abs(num($(id).value))||0,named=()=>{const n=lowr($('g-n').value.trim());return n&&expG().flatMap(q=>q.items).find(i=>lowr(i.name)===n)};
-    const end=()=>{const it=g?.item||named()?.id,k=goalEnd(val('g-need'),val('g-have'),val('g-each'),it?spentBy(cm)[it]||0:0);$('g-end').innerHTML=k?`You’ll get there in <b>${mName(k)}</b>.`:''};
+    let auto1=g?!!g.auto:true,sug=0;
+    // the month picked: '' until there is one, 'none' for no date
+    const by=()=>{const m=$('g-mo').value;return !m||m==='none'?m:$('g-yr').value+'-'+m};
+    if(g){$('g-mo').value=g.by?g.by.slice(5):'none';if(g.by){if(![...$('g-yr').options].some(o=>o.value===g.by.slice(0,4)))$('g-yr').add(new Option(g.by.slice(0,4)),0);$('g-yr').value=g.by.slice(0,4)}}
+    const end=()=>{const it=g?.item||named()?.id,now=it?spentBy(cm)[it]||0:0,b=by(),dated=b&&b!=='none',need=val('g-need'),have=val('g-have'),ok=dated&&b>=cm&&need>have;
+      $('g-yr').hidden=b==='none';sug=ok?goalPace(need,have,b,now):0;const pick=ok&&auto1;
+      $('g-how').hidden=!(need&&(ok||b==='none'));$('g-how').querySelector('.gopts').hidden=!ok;$('g-ownf').hidden=pick;
+      if(ok){$('g-sug').textContent=`${short(sug)} a month`;$('g-sugs').textContent=`Ready for ${mName(b)}`}
+      $('g-auto').setAttribute('aria-checked',pick);$('g-own').setAttribute('aria-checked',!pick);
+      const k=goalEnd(need,have,val('g-each'),now),late=k&&dated?monthsTo(b,k):0;$('g-end').innerHTML=k?`You’ll get there in <b>${mName(k)}</b>${late>0?`, ${nMon(late)} late`:''}.`:''};
+    $('g-auto').addEventListener('click',()=>{auto1=true;document.activeElement?.blur();end()});$('g-own').addEventListener('click',()=>{auto1=false;end();$('g-each').focus({preventScroll:true});$('g-ownf').scrollIntoView({block:'nearest'})});
     // a label you already use brings what you put in it so far
     const auto={},fill=()=>{if(g)return;const it=named(),set=(id,v)=>{const a=$(id);if(a.value&&a.value===auto[id])a.value='';if(v&&!a.value)a.value=auto[id]=money(v)};set('g-have',it?cents(putIn(it.id,cm)):0);set('g-each',it?plan0(cm)[it.id]:0)};
     $('gf').addEventListener('input',()=>{$('g-e').textContent='';end()});
@@ -1020,14 +1037,16 @@ function goalForm(g){
     $('gf').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('g-n').value=itemMap()[b.dataset.pick].name;$('g-have').value=$('g-each').value='';document.querySelectorAll('.gpick .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));fill();end()});
     end();
     $('gf').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('g-e').textContent=t};
-      const name=$('g-n').value.trim(),need=val('g-need'),have=val('g-have'),each=val('g-each');
+      const name=$('g-n').value.trim(),need=val('g-need'),have=val('g-have'),b=by();end();const pick=!$('g-how').hidden&&!$('g-how').querySelector('.gopts').hidden&&auto1,each=pick?sug:val('g-each');
       if(!name)return bad('Type what you’re saving for.');if(!need)return bad('Type how much you need.');
       const it=named();if(it&&goalOf(it.id)&&goalOf(it.id).id!==g?.id)return bad(`You already have a goal for ${it.name}.`);
       if(g&&it&&it.id!==g.item||!it&&expG().some(q=>lowr(q.name)===lowr(name)))return bad(`${name} is already in your budget. Try another name.`);
+      if(!b)return bad('Pick when you need it, or choose No date.');if(b!=='none'&&b<cm&&have<need&&b!==g?.by)return bad('Pick a month that hasn’t passed yet.');
+      if(!pick&&!each&&have<need&&b!=='none'&&!g)return bad('Type how much to save each month.');
       const item=g?.item||it?.id||uid('e');closeSheet();
       if(!itemMap()[item])goalLabel(item,name);else if(itemMap()[item].name!==name)saveGroups(groups().map(q=>({...q,...(isFlat(q)&&q.items[0].id===item?{name}:{}),items:q.items.map(i=>i.id===item?{...i,name}:i)})));
       const outs=g?.outs||[],id=g?.id||uid('goal');
-      put(id,{kind:'goal',id,item,name,need,since:g?.since||todayKey(),ts:g?.ts||Date.now(),outs,base:cents(have-putIn(item,cm)+sum(outs.map(o=>o.a)))});goalEach(item,each)});
+      put(id,{kind:'goal',id,item,name,need,by:b==='none'?'':b,auto:pick?1:0,since:g?.since||todayKey(),ts:g?.ts||Date.now(),outs,base:cents(have-putIn(item,cm)+sum(outs.map(o=>o.a)))});goalEach(item,each)});
     $('g-del')?.addEventListener('click',()=>{const b=$('g-del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';$('g-e').textContent='Your purchases and budget stay as they are.';return}
       const old=docs.get(g.id);put(g.id,null);closeSheet();toast('Goal deleted',()=>put(g.id,old))});
   });
@@ -1035,7 +1054,7 @@ function goalForm(g){
 function goalSheet(id){
   const g=docs.get(id);if(!g)return;const x=goalNow(g),cm=monthOf(todayKey()),nm=goalName(g);
   const first=[monthOf(g.since),...txs().filter(t=>t.type==='expense'&&t.itemId===g.item).map(t=>monthOf(t.date))].sort()[0],ms=[5,4,3,2,1,0].map(k=>addM(cm,-k)).filter(m=>m>=first),vs=ms.map(m=>Math.max(0,savedBy(g,m))),top=Math.max(...vs,1);
-  openSheet(nm,`<div id="gd"><small>Saved so far</small><b class="gbig">${money(x.have)}</b>${goalBar(x.have,g.need)}<p>of ${short(g.need)}${x.done?' · goal reached':x.end?` · done by ${mName(x.end)}`:''}</p>
+  openSheet(nm,`<div id="gd"><small>Saved so far</small><b class="gbig">${money(x.have)}</b>${goalBar(x.have,g.need)}<p>of ${short(g.need)}${x.done?' · goal reached':x.end?` · done by ${mName(x.end)}`:''}${!x.done&&x.late?`, ${nMon(x.late)} late`:''}</p>
     ${ms.length>1?`<div class="gbars" role="img" aria-label="${ms.map((m,k)=>`${mName(m)}: ${money(vs[k])}`).join(', ')}">${vs.map((v,k)=>`<span><em>${v>=10000?'$'+Math.round(v/1000)+'k':short(Math.round(v))}</em><i style="height:${v/top*100}px"></i><small>${mName(ms[k]).slice(0,3)}</small></span>`).join('')}</div>`:''}
     <button type="button" class="btn g gadd" id="g-in">Add money</button><div class="glinks"><button type="button" class="link" id="g-out">Take money out</button><button type="button" class="link" id="g-ed">Edit goal</button></div></div>`,()=>{
     $('g-in').addEventListener('click',()=>goalMoney(g,true));$('g-out').addEventListener('click',()=>goalMoney(g,false));$('g-ed').addEventListener('click',()=>goalForm(g))});
