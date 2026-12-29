@@ -2191,7 +2191,7 @@ function bankOff(b){
     $('bk-k').addEventListener('click',bankSheet);
     const off=wipe=>async e=>{const t=e.currentTarget,say=t.textContent,s=ses,two=[$('bk-x'),$('bk-d')];two.forEach(x=>x.disabled=true);t.textContent='Removing…';
       try{const r=await bankCall({do:'remove',id:b.id});if(s!==ses)return;
-        if(wipe){await pull();repBusy=true;try{[...docs].forEach(([k,d])=>{if(d?.kind==='tx'&&d.bank?.link===b.id)put(k,null)})}finally{repBusy=false}render();later(0)}
+        if(wipe){await pull();repBusy=true;try{[...docs].forEach(([k,d])=>{if((d?.kind==='tx'||d?.kind==='move')&&d.bank?.link===b.id)put(k,null)})}finally{repBusy=false}render();later(0)}
         setBanks(r.banks);if($('bk-x')){bankSheet();toast(b.name+' removed')}
       }catch(x){if($('bk-e')){$('bk-e').textContent=bankWhy(x);two.forEach(x=>x.disabled=false);t.textContent=say}}};
     $('bk-x').addEventListener('click',off(false));$('bk-d').addEventListener('click',off(true));
