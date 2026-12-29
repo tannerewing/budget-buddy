@@ -473,6 +473,8 @@ nav button{padding:0}@media(max-width:350px){nav button{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.todo.go{animation:strip .4s cubic-bezier(.2,.8,.2,1)}@keyframes strip{from{transform:translateY(-100%);opacity:0}}#td-l:not([hidden]){animation:welfd .2s ease-out}}
 .sch.had{color:var(--mute)}.sch.had>span{padding-right:13px}.cpk .add,.cpk #cp-s{scroll-margin:70px 0 96px}.cpk div.wchk{cursor:default}.cpk .wchk{min-height:56px}.cpk .wown{margin-top:16px}.cpk .err:empty{display:none}.cpk .acts .btn:first-child{flex:0 0 96px}
 .qln{margin:0;text-align:center;color:var(--mute);font-size:14px}.qlt{margin:8px 0 6px;text-align:center}.qlt b,.qlt span{display:block;overflow-wrap:anywhere}.qlt b{font-size:26px;font-weight:800;outline:0}.qlt span{margin-top:2px;color:var(--mute);font-size:16px}
+.qle{display:inline-block;max-width:100%;min-height:44px;padding:4px 28px;border:0;background:none;color:inherit;font:inherit;position:relative}.qle b{line-height:1.2}.qle svg{position:absolute;right:2px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mute)}.qlo{min-height:44px;padding:0 8px;max-width:100%;overflow-wrap:anywhere}
+.qlt .qli{display:block;width:100%;height:48px;box-sizing:border-box;border:1.5px solid var(--brand);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:0}#ql-o .qli{margin-top:6px}
 .qlg h3{margin:16px 0 8px;font-size:14px;font-weight:500;color:var(--mute)}.qlg div{display:flex;flex-wrap:wrap;gap:8px}.qlg>div:first-child,.qlg div+div{margin-top:16px}.qlg button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;overflow-wrap:anywhere}.qlg button:active{background:var(--brand);border-color:var(--brand);color:#fff}
 .qlf{display:flex;justify-content:space-between;margin-top:18px}.qlf{min-height:48px;align-items:center}.qlf .link{min-height:48px;padding:0 4px}
 .qln2{gap:8px}.qln2 input{min-width:0;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}.qln2 input{flex:1 1 0}.qln2 input:focus{outline:0;border-color:var(--brand)}.qln2 .btn{flex:none;width:82px;min-height:48px;padding:0}
@@ -1449,10 +1451,10 @@ function txSheet(t,kind='expense'){
     });
   });
 }
-// purchases with no label, one at a time: one tap labels it, and any others from the same place
+// purchases with no label, one at a time: one tap labels it
 const unlabeled=im=>txs().filter(t=>!im[t.itemId]).sort(byDate);
 function labelSheet(){
-  let last=null;const skip=new Set(),like=(a,b)=>a.type===b.type&&(a.merchant||'').toLowerCase()===(b.merchant||'').toLowerCase();
+  let last=null;const skip=new Set();
   openSheet('Label purchases','<div id="ql"></div>',()=>{
     const undo=l=>{repBusy=true;try{l.forEach(([k,d])=>put(k,d||null))}finally{repBusy=false}render()};
     // everything that is different from `was`, as it was
@@ -1460,14 +1462,26 @@ function labelSheet(){
     const draw=()=>{
       const all=unlabeled(itemMap()),left=all.filter(t=>!skip.has(t.id)),t=left[0];if(!$('ql'))return;
       if(!t){closeSheet();if(!all.length)toast('Everything has a label');return}
-      const n=left.filter(x=>like(x,t)),inc=t.type==='income',d=new Date(t.date+'T12:00'),gs=inc?[incomeG()]:expG();
+      const inc=t.type==='income',d=new Date(t.date+'T12:00'),gs=inc?[incomeG()]:expG();
+      const day=x=>`${MN[+x.slice(5,7)-1].slice(0,3)} ${+x.slice(8)}${x.slice(0,4)===todayKey().slice(0,4)?'':', '+x.slice(0,4)}`,when=`${d.toLocaleDateString('en-US',{weekday:'long'})}, ${day(t.date)}`;
       const btn=i=>`<button type="button" data-ql="${esc(i.id)}">${esc(i.name)}</button>`;
-      $('ql').innerHTML=`<p class="qln">${left.length} left</p><div class="qlt"><b tabindex="-1" id="ql-h">${esc(t.merchant||(inc?'Income':'Expense'))}</b><span>${n.length>1?`${n.length} ${inc?'payments':'purchases'} · ${money(sum(n.map(x=>x.amount)))}`:`${MN[d.getMonth()].slice(0,3)} ${d.getDate()} · ${money(t.amount)}`}</span></div>
+      $('ql').innerHTML=`<p class="qln">${left.length} left</p><div class="qlt"><div id="ql-t"></div><span>${money(t.amount)}</span><span>${when}</span><div id="ql-o"></div></div>
         <div class="qlg">${gs.map(g=>isFlat(g)||inc?`<div>${g.items.map(btn).join('')}</div>`:`<h3>${esc(g.name)}</h3><div>${g.items.map(btn).join('')}</div>`).join('')}</div>
         <div class="qlf"><button type="button" class="link" id="ql-e">${inc?'New source':'New category'}</button>${last?'<button type="button" class="link" id="ql-u">Undo</button>':''}<button type="button" class="link" id="ql-s">Skip</button></div>`;
-      const use=(id,made,was=new Map(docs))=>{repBusy=true;try{if(made)saveGroups(made);n.forEach(x=>put(x.id,{...docs.get(x.id),itemId:id}))}finally{repBusy=false}last=since(was);render();draw()};
+      // tap the title or the note to change it. It is saved even if you skip
+      const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/></svg>';
+      const field=(box,k,max,name,show)=>{
+        const now=()=>docs.get(t.id)?.[k]||'',view=()=>{box.innerHTML=show(now());box.firstElementChild.addEventListener('click',edit)};
+        const edit=()=>{box.innerHTML=`<input class="qli" maxlength="${max}" autocomplete="off" enterkeyhint="done" aria-label="${name}" placeholder="${name}">`;const i=box.firstElementChild,was=now();i.value=was;i.focus({preventScroll:true});k==='merchant'&&i.select();
+          i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});
+          i.addEventListener('blur',()=>{const v=i.value.trim();if(v!==was&&(v||k==='note')){const o=docs.get(t.id);if(o)put(t.id,{...o,[k]:v});render()}
+            setTimeout(()=>i.isConnected&&document.activeElement!==i&&view(),250)})};// waits a moment so a tap on a label still lands
+        view()};
+      field($('ql-t'),'merchant',80,'Title',v=>`<button type="button" class="qle" aria-label="Edit title: ${esc(v)}"><b tabindex="-1" id="ql-h">${esc(v||(inc?'Income':'Expense'))}</b>${PEN}</button>`);
+      field($('ql-o'),'note',200,'Note',v=>`<button type="button" class="link qlo" aria-label="${v?'Edit note: '+esc(v):'Add a note'}">${v?esc(v):'Add a note'}</button>`);
+      const use=(id,made,was=new Map(docs))=>{repBusy=true;try{if(made)saveGroups(made);put(t.id,{...docs.get(t.id),itemId:id})}finally{repBusy=false}last=since(was);render();draw()};
       $('ql').querySelectorAll('[data-ql]').forEach(b=>b.addEventListener('click',()=>use(b.dataset.ql)));
-      $('ql-s').addEventListener('click',()=>{n.forEach(x=>skip.add(x.id));last=null;draw()});
+      $('ql-s').addEventListener('click',()=>{skip.add(t.id);last=null;draw()});
       $('ql-u')?.addEventListener('click',()=>{const l=last;last=null;undo(l);draw()});
       // expenses: the welcome's checklist, right in this box. One new label goes straight on the purchase; with more, tap the one you want
       $('ql-e').addEventListener('click',()=>{
